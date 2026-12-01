@@ -1,0 +1,18 @@
+# Example Caddy setup (NOT tested on a live server; check it against the current Caddy documentation, "On-Demand TLS").
+# Replace nothing here except, if your portal does not run on port 3000, the two port numbers.
+#
+# Before a certificate is requested for a new address, Caddy asks the portal whether that address belongs to a real
+# school (or the platform page). Unknown addresses never get a certificate.
+{
+	on_demand_tls {
+		ask http://localhost:3000/__tls_ask
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	encode gzip
+	reverse_proxy localhost:3000
+}

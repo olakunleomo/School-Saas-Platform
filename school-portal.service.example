@@ -1,0 +1,18 @@
+# Example systemd service: /etc/systemd/system/school-portal.service
+# Then: sudo systemctl daemon-reload && sudo systemctl enable --now school-portal
+# The first start prints the platform owner password; read it with: sudo journalctl -u school-portal | head -20
+# (or read /opt/school-portal/data/FIRST_PLATFORM_LOGIN.txt and delete it afterwards)
+[Unit]
+Description=School portal
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/school-portal
+Environment=PORT=3000
+Environment=BASE_DOMAIN=yourdomain.com.ng
+ExecStart=/usr/bin/node server.js
+Restart=always
+User=portal
+
+[Install]
+WantedBy=multi-user.target

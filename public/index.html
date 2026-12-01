@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#047857">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>School Portal</title>
+<style>
+:root{--primary:#047857;--accent:#f59e0b;--ink:#0f172a;--muted:#64748b;--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--bad:#c62828;--good:#15803d;--soft:color-mix(in srgb,var(--primary) 12%,white)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:15px;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+svg{flex:none}
+.hide{display:none!important}
+.logo{width:56px;height:56px;border-radius:14px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;overflow:hidden;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.logo img{width:100%;height:100%;object-fit:cover}
+
+/* login */
+.login-page{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:linear-gradient(165deg,color-mix(in srgb,var(--primary) 42%,#0b1d16),color-mix(in srgb,var(--primary) 78%,#2a7f8c))}
+.login-card{background:#fff;border-radius:22px;padding:34px 30px 28px;width:100%;max-width:440px;box-shadow:0 24px 60px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.4)}
+.login-card .logo{width:60px;height:60px;border-radius:16px;margin:0 auto 22px}
+.login-card h1{text-align:center;font-size:30px;font-weight:800;letter-spacing:-.01em}
+.login-card .lead{text-align:center;color:var(--muted);font-size:17px;margin:6px 0 26px}
+.login-card label.f>span{color:var(--ink);font-size:15px;margin-bottom:8px}
+.login-card input{height:52px;border-radius:14px;font-size:16px}
+.pw{position:relative}.pw input{padding-right:48px}
+.eye{position:absolute;right:6px;top:0;height:52px;width:44px;border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.btn.big{width:100%;height:52px;border-radius:14px;font-size:17px;font-weight:500}
+.help{text-align:center;color:var(--muted);font-size:14.5px;margin-top:16px}
+.linkbtn{border:0;background:none;color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline;font-size:inherit}
+.err{color:var(--bad);font-size:14px;margin:2px 0 10px;min-height:20px}
+
+/* app shell */
+.app{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:min(300px,80vw);background:#fff;z-index:70;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.2);overflow-y:auto}
+.sidebar.open{transform:none}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:65;display:none}.overlay.show{display:block}
+.sb-head{display:flex;align-items:center;gap:14px;padding:22px 18px 18px}
+.sb-head .logo{width:52px;height:52px}
+.sb-name{min-width:0;flex:1}.sb-name b{display:block;font-size:20px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.sb-name span{display:block;color:var(--muted);font-size:14.5px}
+.mclose{align-self:flex-start;border:0;background:none;color:var(--muted);cursor:pointer;padding:4px}
+.sb-nav{padding:10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.sb-nav a{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:14px;font-size:16px;font-weight:500;color:#334155}
+.sb-nav a:hover{background:var(--bg)}.sb-nav a.on{background:var(--primary);color:#fff}
+.sb-foot{border-top:1px solid var(--line);padding:16px 18px 20px;margin-top:10px}
+.sb-foot b{display:block;font-size:16px;font-weight:600}.sb-foot span.role{display:block;color:var(--muted);margin-bottom:12px;font-size:13.5px}
+.sb-foot .btn.out+.btn.out{margin-top:8px}
+.btn.out{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:var(--ink);border:1px solid var(--line);height:44px;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer}
+.mtop{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;position:sticky;top:0;z-index:30}
+.mtop .logo{width:40px;height:40px;border-radius:10px;font-size:17px}.mtop b{font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.burger{border:0;background:none;cursor:pointer;color:var(--ink);padding:2px;display:grid}
+.bell-btn{position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13.5px;font-weight:600}
+.badge-cnt{background:var(--bad);color:#fff;border-radius:99px;padding:1px 6px;font-size:11px;font-weight:700;line-height:1.4}
+main#view{padding:26px 18px 60px;min-width:0;max-width:1160px}
+@media(min-width:900px){
+  .sidebar{width:272px;transform:none;box-shadow:none;border-right:1px solid var(--line)}
+  .overlay,.overlay.show{display:none}
+  .mclose,.mtop{display:none}
+  .content{margin-left:272px}
+  main#view{padding:32px 36px 60px}
+}
+
+/* buttons and forms */
+.btn{display:inline-block;padding:10px 18px;border-radius:12px;font-weight:600;font-size:14.5px;border:1.5px solid var(--primary);cursor:pointer;background:var(--primary);color:#fff;text-align:center}
+.btn.alt{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.ghost{background:#fff;color:var(--primary)}
+.btn.danger{background:#fff;border-color:var(--bad);color:var(--bad)}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:default}
+label.f{display:block;margin-bottom:14px}
+label.f>span{display:block;font-size:13.5px;font-weight:600;color:#475569;margin-bottom:5px}
+label.f small{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+input[type=text],input[type=password],input[type=date],input[type=email],input[type=number],input[type=search],input[type=color],select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--primary) 25%,white);border-color:var(--primary)}
+input[type=color]{padding:3px;height:42px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+.check{display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px}.check input{width:auto}
+
+/* pages */
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.pagehead h2{font-size:28px;font-weight:800;letter-spacing:-.015em;line-height:1.15}
+.sub{color:var(--muted);font-size:16px;margin-top:6px}.sub b{color:var(--primary);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 1px 3px rgba(15,23,42,.05);margin-bottom:18px}
+.card h3{font-size:19px;font-weight:700;margin-bottom:10px}.card p{color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+@media(min-width:900px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat2{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 1px 3px rgba(15,23,42,.05);display:flex;flex-direction:column;justify-content:space-between;min-height:142px}
+.stat-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.stat-top span{color:var(--muted);font-size:16px}
+.sico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.sico.g{background:#d1fae5;color:#047857}.sico.b{background:#e0f2fe;color:#0369a1}.sico.a{background:#fef3c7;color:#b45309}.sico.p{background:#ede9fe;color:#6d28d9}
+.stat2>b{font-size:38px;font-weight:800;line-height:1}
+.guide ol{padding-left:0;list-style:none;display:flex;flex-direction:column;gap:10px;color:#475569;font-size:15.5px}
+.guide li b{color:#334155}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px 15px;margin-bottom:16px;font-size:14.5px}
+.note.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.note.info{background:#f0f9ff;border-color:#bae6fd;color:#0c4a6e}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-end}
+.toolbar>*{min-width:140px;flex:1 1 140px;max-width:250px}
+.toolbar .btn{flex:0 0 auto;min-width:0}
+.tablebox{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow-x:auto;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th{background:#f1f5f9;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:center}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--primary)}
+.pill.off{background:#fee2e2;color:var(--bad)}.pill.ok{background:#dcfce7;color:var(--good)}
+.pill.wait{background:#fef3c7;color:#b45309}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.list .li{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list .li:last-child{border-bottom:0}.list .li span.t{flex:1;min-width:120px;overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chip{background:var(--soft);color:var(--primary);border-radius:99px;padding:3px 6px 3px 12px;font-size:13px;display:flex;gap:6px;align-items:center}
+.chip button{border:0;background:none;cursor:pointer;font-size:16px;line-height:1;color:var(--primary)}
+.gin{width:76px;text-align:center;padding:7px}
+.gin.bad{border-color:var(--bad);background:#fef2f2}
+.ann-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.ann-item.pin{border-color:var(--accent);background:#fffbeb}
+.ann-item h4{font-size:15.5px;margin-bottom:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ann-item p{color:#334155;font-size:14px;white-space:pre-wrap}
+.ann-item small{color:var(--muted);font-size:12px}
+.notif-item{padding:12px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.notif-item.unread{background:#f0fdf4}
+.notif-item:last-child{border-bottom:0}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+
+/* modal and toast */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;z-index:90;padding:24px 14px;overflow:auto}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:20px;width:100%;max-width:580px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.box.wide{max-width:960px}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mh h3{font-size:19px}.x{border:0;background:none;font-size:26px;cursor:pointer;line-height:1;color:var(--muted)}
+.mb{padding:20px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.acts .sp{flex:1}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+#toast div{background:#0f172a;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast div.e{background:var(--bad)}
+.cred{background:var(--bg);border:1px dashed var(--primary);border-radius:12px;padding:12px 16px;margin-bottom:10px;font-size:15px}
+.cred b{font-family:ui-monospace,Consolas,monospace;font-size:16px;user-select:all}
+
+/* result sheet (screen + print) */
+.sheet{background:#fff;border:1px solid var(--line);border-radius:8px;padding:26px;margin-bottom:20px;color:#111;overflow-x:auto}
+.sh-head{display:flex;gap:16px;align-items:center;border-bottom:3px double #333;padding-bottom:12px;margin-bottom:12px}
+.sh-head .logo{width:64px;height:64px;border-radius:10px}
+.sh-head h2{font-size:21px;text-transform:uppercase;letter-spacing:.03em}.sh-head p{font-size:12.5px;color:#444}
+.sh-title{text-align:center;font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;margin:10px 0}
+.sh-info{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 18px;font-size:13.5px;margin-bottom:12px}
+.sh-info span{color:#555}
+.sheet table{margin-bottom:12px;min-width:480px}.sheet th,.sheet td{border:1px solid #bbb;padding:6px 8px;font-size:13px}
+.sheet th{background:#eceff6;color:#222}
+.sh-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}
+.sh-sum div{border:1px solid #bbb;padding:7px 10px;font-size:13px}.sh-sum b{display:block;font-size:16px}
+.sh-key{font-size:12px;color:#444;margin:8px 0}
+.sh-remarks{border:1px solid #bbb;padding:8px 10px;font-size:12.5px;margin-top:8px;display:grid;gap:4px}
+.sh-sign{display:flex;justify-content:space-between;gap:30px;margin-top:30px;font-size:12.5px}
+.sh-sign div{flex:1;border-top:1px solid #333;padding-top:4px;text-align:center}
+.sh-cum{border:2px solid #333;margin-top:6px;padding:8px 10px}
+.sh-cum h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+/* school fees */
+.fstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.fstats div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.fstats b{display:block;font-size:18px;color:var(--ink);margin-top:2px}.fstats b.due{color:var(--bad)}.fstats b.done{color:var(--good)}
+.acct{background:#f0fdf4;border:1px dashed var(--good);border-radius:14px;padding:12px 16px;margin:12px 0;font-size:14.5px}
+.acct b{font-size:17px;font-family:ui-monospace,Consolas,monospace;user-select:all}
+.shot{max-width:100%;max-height:60vh;border:1px solid var(--line);border-radius:12px;display:block;margin:8px auto}
+.feecard{margin-bottom:18px}.feecard h3{margin-bottom:2px}
+.rcpt{border:2px solid #333;position:relative}
+.rcpt .stamp{position:absolute;right:26px;top:26px;border:3px solid #15803d;color:#15803d;border-radius:10px;padding:4px 14px;font-weight:800;letter-spacing:.12em;transform:rotate(-8deg);font-size:18px;opacity:.85;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rcpt .amt{font-size:26px;font-weight:800;margin:6px 0 12px}
+#printArea{display:none}
+@media(max-width:620px){.sh-info{grid-template-columns:1fr 1fr}.sheet{padding:14px}}
+@page{size:A4;margin:12mm}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  body{background:#fff}
+  #printArea .sheet{border:0;border-radius:0;padding:0;margin:0;page-break-after:always;break-after:page;overflow:visible}
+  #printArea .sheet:last-child{page-break-after:auto;break-after:auto}
+  .sheet th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea .rcpt{border:2px solid #333;padding:18px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal"></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: body ? JSON.stringify(body) : undefined });
+  let d = {}; try { d = await r.json(); } catch (e) { /* no body */ }
+  if (!r.ok) { const e = new Error(d.error || 'Request failed'); e.status = r.status; throw e; }
+  return d;
+}
+const S = { pub: null, me: null, page: null, notifs: { unread: 0, items: [] }, installPrompt: null };
+const toast = (m, bad) => { const d = document.createElement('div'); d.textContent = m; if (bad) d.className = 'e'; $('#toast').appendChild(d); setTimeout(() => d.remove(), bad ? 6000 : 3000); };
+const fail = e => { if (e.status === 401 && S.me) { S.me = null; render(); } toast(e.message, true); };
+const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const fmt = n => n == null ? '–' : (Math.round(n * 100) / 100).toString();
+const localToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+function parseScale() {
+  try { const a = JSON.parse(S.pub?.gradingScale || '[]'); if (Array.isArray(a) && a.length) return a; } catch {}
+  return [{ min: 70, grade: 'A', remark: 'Excellent' }, { min: 60, grade: 'B', remark: 'Very Good' }, { min: 50, grade: 'C', remark: 'Good' }, { min: 45, grade: 'D', remark: 'Fair' }, { min: 40, grade: 'E', remark: 'Pass' }, { min: 0, grade: 'F', remark: 'Fail' }];
+}
+function gradeOf(x) {
+  for (const r of parseScale()) if (x >= r.min) return r.grade;
+  return 'F';
+}
+const opts = (list, sel, label = x => x.name, blank) => (blank !== undefined ? `<option value="">${esc(blank)}</option>` : '') + list.map(x => `<option value="${x.id}"${String(x.id) === String(sel) ? ' selected' : ''}>${esc(label(x))}</option>`).join('');
+const field = (label, html, hint) => `<label class="f"><span>${label}</span>${html}${hint ? `<small>${hint}</small>` : ''}</label>`;
+const inp = (name, val, type = 'text', extra = '') => `<input type="${type}" name="${name}" value="${esc(val ?? '')}" ${extra}>`;
+function fd(root) {
+  const o = {};
+  document.querySelectorAll(root + ' [name]').forEach(el => { o[el.name] = el.type === 'checkbox' ? el.checked : el.value; });
+  return o;
+}
+async function withBusy(btn, fn) {
+  if (btn && btn.disabled) return;
+  const old = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  try { return await fn(); }
+  finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = old; } }
+}
+const V = () => $('#view');
+
+/* ---------- modal / dialogs ---------- */
+function openModal(title, body, wide) {
+  $('#modal').innerHTML = `<div class="box ${wide ? 'wide' : ''}"><div class="mh"><h3>${esc(title)}</h3><button class="x" onclick="closeModal()" aria-label="Close">×</button></div><div class="mb">${body}</div></div>`;
+  $('#modal').classList.add('show');
+}
+function closeModal() { $('#modal').classList.remove('show'); $('#modal').innerHTML = ''; }
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
+function askText(title, value, label) {
+  return new Promise(res => {
+    openModal(title, `<form id="qf">${field(label || 'Name', `<input type="text" name="v" value="${esc(value || '')}" autofocus>`)}<div class="acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" onclick="closeModal()">Cancel</button></div></form>`);
+    $('#qf').onsubmit = e => { e.preventDefault(); const v = $('#qf [name=v]').value.trim(); closeModal(); res(v || null); };
+    $('#modal').querySelector('.x').addEventListener('click', () => res(null));
+    setTimeout(() => $('#qf [name=v]').focus(), 30);
+  });
+}
+function showCreds(list, title) {
+  const rows = list.map(c => `<div class="cred">${c.who ? `<div>${esc(c.who)}</div>` : ''}Username: <b>${esc(c.username)}</b><br>Password: <b>${esc(c.password)}</b></div>`).join('');
+  openModal(title || 'Login details', `<p style="margin-bottom:12px">Write these down or print the slip now. The password is not shown again. The person can change it after signing in; if it is forgotten, only the administrator can reset it.</p>${rows}<div class="acts"><button class="btn" onclick='printCreds(${esc(JSON.stringify(JSON.stringify(list)))})'>Print slip</button><button class="btn ghost" onclick="closeModal()">Done</button></div>`);
+}
+function printCreds(json) {
+  const list = JSON.parse(json);
+  printHTML(list.map(c => `<div class="sheet"><div class="sh-title">${esc(S.pub.schoolName)} Portal Login</div><p style="margin:10px 0">${esc(c.who || '')}</p><p style="font-size:16px">Username: <b>${esc(c.username)}</b></p><p style="font-size:16px">Password: <b>${esc(c.password)}</b></p><p class="sh-key">Keep this slip safe. Passwords can only be reset by the school administrator.</p></div>`).join(''));
+}
+function printHTML(html) {
+  $('#printArea').innerHTML = html;
+  setTimeout(() => { window.print(); }, 80);
+}
+
+/* ---------- theme / header ---------- */
+const ICONS = {
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  dash: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  cap: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  up: '<circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/>',
+  print: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  key: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+  menu: '<line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  naira: '<path d="M6 4v16"/><path d="M18 4v16"/><path d="M6 4l12 16"/><path d="M3 10h18"/><path d="M3 14h18"/>',
+  file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><polyline points="14 2 14 8 20 8"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  mega: '<path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  phone: '<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>'
+};
+const ico = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS.file}</svg>`;
+const ROLE = { admin: 'Admin', bursar: 'Bursar', teacher: 'Teacher', parent: 'Parent', student: 'Student' };
+function applyTheme() {
+  const P = S.pub, r = document.documentElement.style;
+  r.setProperty('--primary', P.primaryColor); r.setProperty('--accent', P.accentColor);
+  const tm = document.querySelector('meta[name="theme-color"]'); if (tm) tm.content = P.primaryColor;
+  document.title = P.schoolName + ' | Portal';
+}
+const logoHTML = () => `<div class="logo">${S.pub.logoUrl ? `<img src="${esc(S.pub.logoUrl)}" alt="">` : (S.pub.logoText ? esc(S.pub.logoText) : ico('book', 28))}</div>`;
+
+/* ---------- boot / views ---------- */
+async function boot() {
+  if (location.hash.startsWith('#impersonate=')) {
+    const token = decodeURIComponent(location.hash.slice('#impersonate='.length));
+    location.hash = '';
+    try { await api('POST', '/api/impersonate', { token }); toast('Platform support session started'); } catch (e) { toast(e.message, true); }
+  }
+  S.pub = await api('GET', '/api/public');
+  try { S.me = await api('GET', '/api/me'); } catch (e) { S.me = null; }
+  applyTheme();
+  if (typeof initPwaAndNotifs === 'function') initPwaAndNotifs();
+  render();
+}
+function render() { S.me ? appView() : landing(); }
+
+function landing() {
+  const P = S.pub;
+  $('#app').innerHTML = `<div class="login-page"><form class="login-card" id="lf">
+    ${logoHTML()}<h1>${esc(P.schoolName)}</h1><p class="lead">Sign in to the school portal</p>
+    <label class="f"><span>Username</span><input type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" autofocus></label>
+    <label class="f"><span>Password</span><div class="pw"><input type="password" name="password" id="lpw" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-label="Show password">${ico('eye', 22)}</button></div></label>
+    <div class="err" id="lerr"></div><button class="btn big" type="submit">Sign in</button>
+    <p class="help">Forgot your password? <button type="button" class="linkbtn" onclick="forgotPasswordModal()">Request a reset</button></p>
+    <div id="installLoginHint" style="text-align:center;margin-top:12px"></div></form></div>`;
+  if (typeof renderInstallHint === 'function') renderInstallHint('#installLoginHint');
+  $('#eye').onclick = () => { const i = $('#lpw'); i.type = i.type === 'password' ? 'text' : 'password'; };
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const d = fd('#lf'); $('#lerr').textContent = '';
+    try { await api('POST', '/api/login', d); S.me = await api('GET', '/api/me'); S.pub = await api('GET', '/api/public'); S.page = null; applyTheme(); render(); if (typeof refreshNotifications === 'function') refreshNotifications(); }
+    catch (er) { $('#lerr').textContent = er.message; }
+  };
+}
+
+const NAV = {
+  admin: [['dashboard', 'Dashboard', 'dash'], ['students', 'Students', 'cap'], ['teachers', 'Teachers', 'user'], ['parents', 'Parents', 'users'], ['classes', 'Classes & Sessions', 'layers'], ['attendance', 'Roll Call', 'check'], ['remarks', 'Remarks & Attendance', 'edit'], ['promote', 'Promotion', 'up'], ['results', 'Results & Printing', 'print'], ['payments', 'Fee Payments', 'naira'], ['fees', 'Student Fees', 'naira'], ['feeaccount', 'School Account', 'gear'], ['calendar', 'Calendar & Exams', 'file'], ['announcements', 'Announcements', 'mega'], ['inquiries', 'Parent Inquiries', 'mail'], ['accounts', 'Accounts & Passwords', 'key'], ['audit', 'Audit Log', 'shield'], ['settings', 'School Settings', 'gear']],
+  bursar: [['payments', 'Fee Payments', 'naira'], ['fees', 'Student Fees', 'naira'], ['feeaccount', 'School Account', 'gear'], ['inquiries', 'Parent Inquiries', 'mail'], ['calendar', 'Calendar & Exams', 'file']],
+  teacher: [['grades', 'Enter Grades', 'edit'], ['attendance', 'Roll Call', 'check'], ['remarks', 'Attendance & Remarks', 'file'], ['calendar', 'Calendar & Exams', 'file']],
+  parent: [['myresults', "Children's Results", 'file'], ['myfees', 'School Fees', 'naira'], ['inquiries', 'Inquiries', 'mail'], ['calendar', 'Calendar & Exams', 'file']],
+  student: [['myresults', 'My Results', 'file'], ['calendar', 'Calendar & Exams', 'file']]
+};
+function appView() {
+  const nav = NAV[S.me.role], P = S.pub;
+  const bellHtml = `<button class="bell-btn" type="button" onclick="openNotifModal()" aria-label="Notifications">${ico('bell', 18)} <span>Alerts</span> <span class="badge-cnt hide" data-notif-badge>0</span></button>`;
+  $('#app').innerHTML = `<div class="app"><div class="overlay" id="ov" onclick="menu(false)"></div>
+  <aside class="sidebar" id="side"><div class="sb-head">${logoHTML()}<div class="sb-name"><b>${esc(P.schoolName)}</b><span>${esc(P.tagline)}</span></div><button class="mclose" onclick="menu(false)" aria-label="Close menu">${ico('x', 26)}</button></div>
+  <nav class="sb-nav">${nav.map(([k, t, i]) => `<a href="#${k}" data-k="${k}" onclick="menu(false)">${ico(i, 20)}<span>${esc(t)}</span></a>`).join('')}</nav>
+  <div class="sb-foot"><b>${esc(S.me.name)}</b><span class="role">${ROLE[S.me.role]}</span>
+    <div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap">${bellHtml}<span id="installSideSlot"></span></div>
+    <button class="btn out" onclick="changePw()">${ico('key', 18)} Change password</button>
+    <button class="btn out" onclick="logout()">${ico('out', 18)} Log out</button></div></aside>
+  <div class="content"><div class="mtop"><button class="burger" onclick="menu(true)" aria-label="Open menu">${ico('menu', 26)}</button>${logoHTML()}<b>${esc(P.schoolName)}</b>${bellHtml}</div><main id="view"></main></div></div>`;
+  if (typeof renderInstallHint === 'function') renderInstallHint('#installSideSlot', true);
+  if (typeof updateNotifBadges === 'function') updateNotifBadges();
+  if (typeof refreshNotifications === 'function') refreshNotifications();
+  route();
+}
+const menu = o => { $('#side').classList.toggle('open', o); $('#ov').classList.toggle('show', o); };
+function changePw() {
+  openModal('Change my password', `<form id="pwf">${field('Current password', '<input type="password" name="current_password" autocomplete="current-password">')}${field('New password', '<input type="password" name="new_password" autocomplete="new-password">', 'At least 6 characters')}${field('Repeat new password', '<input type="password" name="again" autocomplete="new-password">')}<div class="err" id="pwerr"></div><div class="acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#pwf').onsubmit = async e => {
+    e.preventDefault(); const d = fd('#pwf'); $('#pwerr').textContent = '';
+    if (d.new_password !== d.again) { $('#pwerr').textContent = 'The two new passwords do not match'; return; }
+    try { await api('POST', '/api/me/password', { current_password: d.current_password, new_password: d.new_password }); closeModal(); toast('Password changed'); }
+    catch (er) { if (er.status === 401) { closeModal(); fail(er); } else $('#pwerr').textContent = er.message; }
+  };
+}
+async function logout() { if (typeof unsubscribePush === 'function') await unsubscribePush(); try { await api('POST', '/api/logout'); } catch (e) { /* ignore */ } S.me = null; location.hash = ''; render(); }
+window.addEventListener('hashchange', () => { if (S.me) route(); });
+const PAGES = {
+  dashboard: pDashboard, students: pStudents, parents: pParents, teachers: pTeachers, classes: pClasses,
+  promote: pPromote, results: pAdminResults, accounts: pAccounts, settings: pSettings, grades: pGrades,
+  myresults: pMyResults, payments: pPayments, fees: pFees, feeaccount: pFeeAccount, myfees: pMyFees,
+  remarks: () => pRemarks(), announcements: () => pAnnouncements(), audit: () => pAudit(),
+  attendance: () => pAttendance(), calendar: () => pCalendar(), inquiries: () => pInquiries()
+};
+async function route() {
+  const nav = NAV[S.me.role];
+  let k = location.hash.replace('#', ''); if (!nav.some(n => n[0] === k)) k = nav[0][0];
+  S.page = k;
+  document.querySelectorAll('#side a').forEach(a => a.classList.toggle('on', a.dataset.k === k));
+  V().innerHTML = '<div class="empty">Loading…</div>';
+  try { await PAGES[k](); } catch (e) { if (e.status === 401) fail(e); else V().innerHTML = `<div class="note">${esc(e.message)}</div>`; }
+}
+const head = (t, btn, sub) => `<div class="pagehead"><div><h2>${esc(t)}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${btn || ''}</div>`;
+const table = (cols, rows, emptyMsg) => rows.length ? `<div class="tablebox"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<div class="tablebox"><div class="empty">${emptyMsg}</div></div>`;
+const loginCell = p => p.username ? `${esc(p.username)} ${p.login_active === 0 ? '<span class="pill off">off</span>' : ''}` : '<span class="pill off">no login</span>';
+
+function billingNoticeHtml() {
+  const b = S.me?.billing;
+  if (!b) return '';
+  if (b.state === 'expired') return `<div class="note bad"><b>Subscription expired</b> (paid until ${esc(b.paid_until)}). Please renew with the platform owner to avoid service interruption.</div>`;
+  if (b.state === 'grace') return `<div class="note bad"><b>Subscription in grace period:</b> ${b.grace_left} day(s) remaining before portal lock (paid until ${esc(b.paid_until)}).</div>`;
+  if (b.state === 'expiring_soon') return `<div class="note"><b>Subscription reminder:</b> Your portal renewal is due in ${b.days_left} day(s) (${esc(b.paid_until)}).</div>`;
+  return '';
+}
+
+/* ---------- admin: dashboard ---------- */
+async function pDashboard() {
+  const [st, pub, pwReqs] = await Promise.all([api('GET', '/api/stats'), api('GET', '/api/public'), api('GET', '/api/password-requests')]); S.pub = pub;
+  const pendingReqs = pwReqs.filter(r => r.status === 'pending').length;
+  V().innerHTML = `${head('Dashboard', '', `Current session: <b>${esc(pub.session)}</b> · Term ${esc(pub.term)}`)}
+  ${billingNoticeHtml()}
+  ${pendingReqs ? `<div class="note">You have <b>${pendingReqs}</b> pending password reset request(s). <a href="#accounts" style="text-decoration:underline;font-weight:600">Review in Accounts &amp; Passwords</a></div>` : ''}
+  <div class="stats">${[['students', 'Students', 'cap', 'g'], ['teachers', 'Teachers', 'user', 'b'], ['parents', 'Parents', 'users', 'a'], ['classes', 'Classes', 'layers', 'p']].map(([k, t, i, c]) => `<div class="stat2"><div class="stat-top"><span>${t}</span><div class="sico ${c}">${ico(i, 24)}</div></div><b>${st[k]}</b></div>`).join('')}</div>
+  <div id="dashAnns"></div>
+  <div id="dashAnalytics"></div>
+  <div class="card guide"><h3>Quick guide</h3><ol>
+  <li>1. Set up <b>Classes, Subjects and Sessions</b> under “Classes &amp; Sessions”.</li>
+  <li>2. Register or <b>Import CSV</b> for students, parents and teachers.</li>
+  <li>3. Teachers enter <b>CA (${esc(pub.caMax)}) + Exam (${esc(pub.examMax)})</b> scores and <b>Attendance &amp; Remarks</b>.</li>
+  <li>4. Add <b>Principal comments</b> under Remarks &amp; Attendance, then <b>Publish</b> and print under Results &amp; Printing.</li>
+  <li>5. After third term, use <b>Promotion</b> to move students up, then start the new session.</li></ol></div>`;
+  if (typeof renderAnnouncementsBox === 'function') renderAnnouncementsBox('#dashAnns');
+  if (typeof renderAnalyticsBox === 'function') renderAnalyticsBox('#dashAnalytics');
+}
+
+/* ---------- admin: students ---------- */
+const SF = { class_id: '', q: '', status: 'active' };
+let LAST_STUDENTS = [];
+async function pStudents() {
+  const classes = await api('GET', '/api/classes');
+  V().innerHTML = `${head('Students', '<div class="row-actions"><button class="btn ghost" onclick="exportStudentsCsv()">Export CSV</button><button class="btn ghost" onclick="importStudentsModal()">Import CSV</button><button class="btn" onclick="studentForm()">+ Add student</button></div>')}
+  <div class="toolbar">${field('Class', `<select id="sfc" onchange="SF.class_id=this.value;loadStudents()">${opts(classes, SF.class_id, c => c.name, 'All classes')}</select>`)}
+  ${field('Search', `<input type="search" id="sfq" placeholder="Name or admission no." value="${esc(SF.q)}">`)}
+  ${field('Status', `<select id="sfs" onchange="SF.status=this.value;loadStudents()"><option value="active"${SF.status === 'active' ? ' selected' : ''}>Active</option><option value="graduated"${SF.status === 'graduated' ? ' selected' : ''}>Graduated</option><option value="withdrawn"${SF.status === 'withdrawn' ? ' selected' : ''}>Withdrawn</option><option value=""${SF.status === '' ? ' selected' : ''}>All</option></select>`)}</div>
+  <div id="slist"></div>`;
+  let t; $('#sfq').oninput = e => { clearTimeout(t); t = setTimeout(() => { SF.q = e.target.value; loadStudents(); }, 250); };
+  loadStudents();
+}
+async function loadStudents() {
+  const qs = new URLSearchParams(Object.entries(SF).filter(([, v]) => v)).toString();
+  const list = await api('GET', '/api/students?' + qs);
+  LAST_STUDENTS = list;
+  $('#slist').innerHTML = table(['Adm. no', 'Name', 'Class', 'Parent', 'Login', ''], list.map(s => `<tr><td>${esc(s.admission_no)}</td><td><b>${esc(s.last_name)}</b> ${esc(s.first_name)}</td><td>${esc(s.class_name)}${s.status !== 'active' ? ` <span class="pill off">${esc(s.status)}</span>` : ''}</td><td>${esc(s.parent_name || '–')}</td><td>${loginCell(s)}</td><td><button class="btn ghost sm" onclick="studentForm(${s.id})">Edit</button></td></tr>`), 'No students found. Use “Add student” or “Import CSV” to register students.');
+}
+async function studentForm(id) {
+  const [classes, parents] = await Promise.all([api('GET', '/api/classes'), api('GET', '/api/parents?all=1')]);
+  const s = id ? await api('GET', '/api/students/' + id) : { status: 'active', class_id: SF.class_id };
+  openModal(id ? 'Edit student' : 'Register student', `<form id="sform" onsubmit="return false">
+  <div class="grid2">${field('First name *', inp('first_name', s.first_name))}${field('Last name *', inp('last_name', s.last_name))}
+  ${field('Gender', `<select name="gender">${['', 'Male', 'Female'].map(g => `<option value="${g}"${s.gender === g || (!s.gender && !g) ? ' selected' : ''}>${g || '—'}</option>`).join('')}</select>`)}${field('Date of birth', inp('dob', s.dob, 'date'))}
+  ${field('Class *', `<select name="class_id">${opts(classes, s.class_id, c => c.name, 'Choose class')}</select>`)}${field('Admission number', inp('admission_no', s.admission_no), id ? '' : 'Leave blank to generate one')}</div>
+  ${field('Parent / guardian', `<select name="parent_id">${opts(parents, s.parent_id, p => p.name + (p.phone ? ' (' + p.phone + ')' : ''), '— none yet —')}</select>`)}
+  ${id ? '' : `<div class="grid2">${field('Or register a new parent now: name', inp('np_name', ''))}${field('Parent phone', inp('np_phone', ''))}</div>`}
+  ${field('Address', inp('address', s.address))}
+  ${id ? field('Status', `<select name="status">${['active', 'graduated', 'withdrawn'].map(x => `<option${s.status === x ? ' selected' : ''}>${x}</option>`).join('')}</select>`) : `<label class="check"><input type="checkbox" name="create_login" checked> Create a login for this student</label>
+  <div class="grid2">${field('Username', inp('username', ''), 'Blank = admission number')}${field('Password', inp('password', ''), 'Blank = auto-generated')}</div>`}
+  <div class="acts"><button class="btn" onclick="saveStudent(${id || 0},this)">${id ? 'Save changes' : 'Register'}</button><button class="btn ghost" onclick="closeModal()">Cancel</button><span class="sp"></span>
+  ${id ? `${s.username ? '' : `<button class="btn ghost" onclick="makeLogin('student',${id})">Create login</button>`}<button class="btn danger" onclick="delStudent(${id})">Delete</button>` : ''}</div></form>`);
+}
+async function saveStudent(id, btn) {
+  await withBusy(btn, async () => {
+    const d = fd('#sform'); const creds = [];
+    try {
+      if (!id && d.np_name && d.np_name.trim()) {
+        const p = await api('POST', '/api/parents', { name: d.np_name, phone: d.np_phone });
+        d.parent_id = p.id; if (p.credentials) creds.push({ who: 'Parent: ' + d.np_name, ...p.credentials });
+      }
+      const body = { ...d, parent_id: d.parent_id || null }; delete body.np_name; delete body.np_phone;
+      const r = id ? await api('PUT', '/api/students/' + id, body) : await api('POST', '/api/students', body);
+      toast(id ? 'Student updated' : 'Student registered');
+      if (!id && r.credentials) creds.unshift({ who: `Student: ${d.first_name} ${d.last_name} (${r.admission_no})`, ...r.credentials });
+      closeModal(); if (creds.length) showCreds(creds); loadStudents();
+    } catch (e) { fail(e); }
+  });
+}
+async function delStudent(id) {
+  if (!confirm('Delete this student and all their grades? This cannot be undone. (To keep records, set the status to Withdrawn instead.)')) return;
+  try { await api('DELETE', '/api/students/' + id); closeModal(); toast('Student deleted'); loadStudents(); } catch (e) { fail(e); }
+}
+async function makeLogin(role, ref) {
+  try { const c = await api('POST', '/api/users', { role, ref_id: ref }); closeModal(); showCreds([c]); S.page === 'students' ? loadStudents() : route(); } catch (e) { fail(e); }
+}
+
+/* ---------- admin: parents ---------- */
+async function pParents() {
+  V().innerHTML = `${head('Parents', '<button class="btn" onclick="parentForm()">+ Add parent</button>')}<div class="toolbar">${field('Search', '<input type="search" id="pq" placeholder="Name or phone">')}</div><div id="plist"></div>`;
+  let t; $('#pq').oninput = () => { clearTimeout(t); t = setTimeout(loadParents, 250); }; loadParents();
+}
+async function loadParents() {
+  const list = await api('GET', '/api/parents?q=' + encodeURIComponent($('#pq')?.value || ''));
+  $('#plist').innerHTML = table(['Name', 'Phone', 'Email', 'Children', 'Login', ''], list.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.phone || '–')}</td><td>${esc(p.email || '–')}</td><td>${p.children.length ? p.children.map(c => esc(c.first_name + ' ' + c.last_name + ' (' + (c.class_name || '') + ')')).join('<br>') : '–'}</td><td>${loginCell(p)}</td><td><button class="btn ghost sm" onclick="parentForm(${p.id})">Edit</button></td></tr>`), 'No parents yet. Use “Add parent”.');
+}
+async function parentForm(id) {
+  const p = id ? await api('GET', '/api/parents/' + id) : {};
+  openModal(id ? 'Edit parent' : 'Register parent', `<form id="pform" onsubmit="return false">
+  ${field('Full name *', inp('name', p.name))}<div class="grid2">${field('Phone', inp('phone', p.phone))}${field('Email', inp('email', p.email, 'email'))}</div>
+  <div class="grid2">${field('Occupation', inp('occupation', p.occupation))}${field('Address', inp('address', p.address))}</div>
+  ${id ? '' : `<label class="check"><input type="checkbox" name="create_login" checked> Create a login for this parent</label><div class="grid2">${field('Username', inp('username', ''), 'Blank = auto')}${field('Password', inp('password', ''), 'Blank = auto-generated')}</div>`}
+  <div class="acts"><button class="btn" onclick="saveParent(${id || 0},this)">${id ? 'Save changes' : 'Register'}</button><button class="btn ghost" onclick="closeModal()">Cancel</button><span class="sp"></span>
+  ${id ? `${p.username ? '' : `<button class="btn ghost" onclick="makeLogin('parent',${id})">Create login</button>`}<button class="btn danger" onclick="delParent(${id})">Delete</button>` : ''}</div></form>`);
+}
+async function saveParent(id, btn) {
+  await withBusy(btn, async () => {
+    const d = fd('#pform');
+    try {
+      const r = id ? await api('PUT', '/api/parents/' + id, d) : await api('POST', '/api/parents', d);
+      toast(id ? 'Parent updated' : 'Parent registered'); closeModal();
+      if (!id && r.credentials) showCreds([{ who: 'Parent: ' + d.name, ...r.credentials }]); loadParents();
+    } catch (e) { fail(e); }
+  });
+}
+async function delParent(id) {
+  if (!confirm('Delete this parent and their login? Their children stay registered but will have no parent linked.')) return;
+  try { await api('DELETE', '/api/parents/' + id); closeModal(); toast('Parent deleted'); loadParents(); } catch (e) { fail(e); }
+}
+
+/* ---------- admin: teachers ---------- */
+let TA = [], TCL = [], TSU = [];
+async function pTeachers() {
+  V().innerHTML = `${head('Teachers', '<button class="btn" onclick="teacherForm()">+ Add teacher</button>')}<div class="toolbar">${field('Search', '<input type="search" id="tq" placeholder="Name or phone">')}</div><div id="tlist"></div>`;
+  let t; $('#tq').oninput = () => { clearTimeout(t); t = setTimeout(loadTeachers, 250); }; loadTeachers();
+}
+async function loadTeachers() {
+  const list = await api('GET', '/api/teachers?q=' + encodeURIComponent($('#tq')?.value || ''));
+  $('#tlist').innerHTML = table(['Name', 'Phone', 'Email', 'Classes/subjects', 'Login', ''], list.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.phone || '–')}</td><td>${esc(t.email || '–')}</td><td>${t.assignment_count}</td><td>${loginCell(t)}</td><td><button class="btn ghost sm" onclick="teacherForm(${t.id})">Edit</button></td></tr>`), 'No teachers yet. Use “Add teacher”.');
+}
+async function teacherForm(id) {
+  [TCL, TSU] = await Promise.all([api('GET', '/api/classes'), api('GET', '/api/subjects')]);
+  const t = id ? await api('GET', '/api/teachers/' + id) : {};
+  TA = id ? await api('GET', `/api/teachers/${id}/assignments`) : [];
+  openModal(id ? 'Edit teacher' : 'Register teacher', `<form id="tform" onsubmit="return false">
+  ${field('Full name *', inp('name', t.name))}<div class="grid2">${field('Phone', inp('phone', t.phone))}${field('Email', inp('email', t.email, 'email'))}</div>
+  <div class="grid2">${field('Qualification', inp('qualification', t.qualification))}${field('Address', inp('address', t.address))}</div>
+  <label class="f"><span>Classes and subjects this teacher enters grades for</span></label><div class="chips" id="tchips"></div>
+  <div class="toolbar" style="margin-bottom:12px"><select id="ac">${opts(TCL, '', c => c.name, 'Class…')}</select><select id="as">${opts(TSU, '', s => s.name, 'Subject…')}</select><button class="btn ghost sm" type="button" onclick="addAsg()">Add</button></div>
+  ${id ? '' : `<label class="check"><input type="checkbox" name="create_login" checked> Create a login for this teacher</label><div class="grid2">${field('Username', inp('username', ''), 'Blank = auto')}${field('Password', inp('password', ''), 'Blank = auto-generated')}</div>`}
+  <div class="acts"><button class="btn" onclick="saveTeacher(${id || 0},this)">${id ? 'Save changes' : 'Register'}</button><button class="btn ghost" onclick="closeModal()">Cancel</button><span class="sp"></span>
+  ${id ? `${t.username ? '' : `<button class="btn ghost" onclick="makeLogin('teacher',${id})">Create login</button>`}<button class="btn danger" onclick="delTeacher(${id})">Delete</button>` : ''}</div></form>`, true);
+  drawAsg();
+}
+function drawAsg() {
+  const cn = id => (TCL.find(c => c.id === +id) || {}).name, sn = id => (TSU.find(s => s.id === +id) || {}).name;
+  $('#tchips').innerHTML = TA.length ? TA.map((a, i) => `<span class="chip">${esc(cn(a.class_id))} · ${esc(sn(a.subject_id))}<button type="button" onclick="TA.splice(${i},1);drawAsg()" aria-label="Remove">×</button></span>`).join('') : '<span style="color:var(--muted);font-size:13px">None yet. Pick a class and subject below, then press Add.</span>';
+}
+function addAsg() {
+  const c = +$('#ac').value, s = +$('#as').value; if (!c || !s) return toast('Choose a class and a subject', true);
+  if (!TA.some(a => a.class_id === c && a.subject_id === s)) TA.push({ class_id: c, subject_id: s }); drawAsg();
+}
+async function saveTeacher(id, btn) {
+  await withBusy(btn, async () => {
+    const d = fd('#tform'); delete d.ac; delete d.as; d.assignments = TA;
+    try {
+      const r = id ? await api('PUT', '/api/teachers/' + id, d) : await api('POST', '/api/teachers', d);
+      toast(id ? 'Teacher updated' : 'Teacher registered'); closeModal();
+      if (!id && r.credentials) showCreds([{ who: 'Teacher: ' + d.name, ...r.credentials }]); loadTeachers();
+    } catch (e) { fail(e); }
+  });
+}
+async function delTeacher(id) {
+  if (!confirm('Delete this teacher and their login? Grades they entered are kept.')) return;
+  try { await api('DELETE', '/api/teachers/' + id); closeModal(); toast('Teacher deleted'); loadTeachers(); } catch (e) { fail(e); }
+}
+
+/* ---------- admin: classes and sessions ---------- */
+async function pClasses() {
+  const [classes, subjects, pub, sessions] = await Promise.all([api('GET', '/api/classes'), api('GET', '/api/subjects'), api('GET', '/api/public'), api('GET', '/api/sessions')]); S.pub = pub;
+  V().innerHTML = `${head('Classes & Sessions')}
+  <div class="card"><h3>Session and term</h3>
+  <div class="toolbar" style="margin-bottom:6px">${field('Current session', `<input type="text" id="sess" value="${esc(pub.session)}" placeholder="2026/2027">`)}
+  ${field('Current term', `<select id="sterm">${[1, 2, 3].map(t => `<option value="${t}"${String(t) === pub.term ? ' selected' : ''}>Term ${t}</option>`).join('')}</select>`)}<button class="btn" onclick="saveSession()">Save</button></div>
+  <p style="font-size:14px">Teachers can enter and correct grades for terms up to the current term. Three terms make one session. Sessions with results: ${sessions.map(s => `<span class="pill">${esc(s)}</span>`).join(' ')}</p></div>
+  <p style="margin-bottom:12px;color:var(--muted)">The class order below is the promotion order. Use the arrows to reorder.</p>
+  <div class="two"><div><div class="tablebox list"><div class="li" style="background:#f1f5f9"><b>Classes</b></div>
+  ${classes.map((c, i) => `<div class="li"><span class="t"><b>${esc(c.name)}</b> <span class="pill">${c.students} students</span></span>
+    <button class="btn ghost sm" ${i === 0 ? 'disabled' : ''} onclick="moveClass(${c.id},-1)" aria-label="Move up">▲</button><button class="btn ghost sm" ${i === classes.length - 1 ? 'disabled' : ''} onclick="moveClass(${c.id},1)" aria-label="Move down">▼</button>
+    <button class="btn ghost sm" data-name="${esc(c.name)}" onclick="renameItem('classes',${c.id},this.dataset.name)">Rename</button><button class="btn danger sm" onclick="delItem('classes',${c.id})">Delete</button></div>`).join('')}
+  <div class="li"><input type="text" id="newclass" placeholder="New class name" style="flex:1"><button class="btn sm" onclick="addItem('classes','newclass')">Add</button></div></div></div>
+  <div><div class="tablebox list"><div class="li" style="background:#f1f5f9"><b>Subjects</b></div>
+  ${subjects.map(s => `<div class="li"><span class="t">${esc(s.name)}</span><button class="btn ghost sm" data-name="${esc(s.name)}" onclick="renameItem('subjects',${s.id},this.dataset.name)">Rename</button><button class="btn danger sm" onclick="delItem('subjects',${s.id})">Delete</button></div>`).join('')}
+  <div class="li"><input type="text" id="newsubject" placeholder="New subject name" style="flex:1"><button class="btn sm" onclick="addItem('subjects','newsubject')">Add</button></div></div></div></div>`;
+}
+async function saveSession() {
+  try { S.pub = await api('PUT', '/api/settings', { session: $('#sess').value, term: $('#sterm').value }); toast('Session and term saved'); pClasses(); } catch (e) { fail(e); }
+}
+async function addItem(kind, inputId) { const v = $('#' + inputId).value.trim(); if (!v) return; try { await api('POST', '/api/' + kind, { name: v }); pClasses(); } catch (e) { fail(e); } }
+async function renameItem(kind, id, cur) { const v = await askText('Rename', cur); if (!v) return; try { await api('PUT', `/api/${kind}/${id}`, { name: v }); pClasses(); } catch (e) { fail(e); } }
+async function delItem(kind, id) { if (!confirm('Delete this item?')) return; try { await api('DELETE', `/api/${kind}/${id}`); pClasses(); } catch (e) { fail(e); } }
+async function moveClass(id, dir) { try { await api('POST', `/api/classes/${id}/move`, { dir }); pClasses(); } catch (e) { fail(e); } }
+
+/* ---------- admin: promotion ---------- */
+let PC = [];
+async function pPromote() {
+  PC = await api('GET', '/api/classes'); S.pub = await api('GET', '/api/public');
+  V().innerHTML = `${head('Promotion')}
+  ${S.pub.term !== '3' ? `<div class="note">The current term is Term ${esc(S.pub.term)}. Promotion is normally done after Third Term results are final.</div>` : ''}
+  <p style="margin-bottom:12px;color:var(--muted)">Pick a class, untick any student who should repeat, choose where they go, and promote. Past results stay on each student's record.</p>
+  <div class="toolbar">${field('Promote from', `<select id="pfrom" onchange="loadPromo()">${opts(PC, '', c => `${c.name} (${c.students})`, 'Choose class')}</select>`)}</div><div id="promo"></div>`;
+}
+async function loadPromo() {
+  const cid = $('#pfrom').value; if (!cid) { $('#promo').innerHTML = ''; return; }
+  const list = await api('GET', `/api/students?class_id=${cid}&status=active`);
+  const idx = PC.findIndex(c => String(c.id) === cid), next = PC[idx + 1];
+  $('#promo').innerHTML = !list.length ? '<div class="tablebox"><div class="empty">No active students in this class.</div></div>' : `
+  <div class="tablebox" style="margin-bottom:14px"><table><thead><tr><th><input type="checkbox" id="pall" checked onchange="document.querySelectorAll('.pk').forEach(c=>c.checked=this.checked)"></th><th>Adm. no</th><th>Name</th></tr></thead><tbody>
+  ${list.map(s => `<tr><td><input type="checkbox" class="pk" value="${s.id}" checked></td><td>${esc(s.admission_no)}</td><td>${esc(s.last_name)} ${esc(s.first_name)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="toolbar">${field('Move selected students to', `<select id="pto">${PC.filter(c => String(c.id) !== cid).map(c => `<option value="${c.id}"${next && next.id === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="grad"${next ? '' : ' selected'}>Graduate (leaves the school)</option></select>`)}<button class="btn alt" onclick="doPromote()">Promote selected</button></div>`;
+}
+async function doPromote() {
+  const ids = [...document.querySelectorAll('.pk:checked')].map(c => +c.value); const to = $('#pto').value;
+  if (!ids.length) return toast('Tick at least one student', true);
+  if (!confirm(`${to === 'grad' ? 'Graduate' : 'Promote'} ${ids.length} student(s)?`)) return;
+  try {
+    const r = await api('POST', '/api/promote', to === 'grad' ? { student_ids: ids, graduate: true } : { student_ids: ids, to_class_id: +to });
+    toast(`${r.moved} student(s) ${to === 'grad' ? 'graduated' : 'promoted'}`); PC = await api('GET', '/api/classes'); const cur = $('#pfrom').value;
+    $('#pfrom').innerHTML = opts(PC, cur, c => `${c.name} (${c.students})`, 'Choose class'); loadPromo();
+  } catch (e) { fail(e); }
+}
+
+/* ---------- result sheet ---------- */
+function resultSheet(r) {
+  const P = S.pub, st = r.student, t3 = r.term === 3, tn = ['First', 'Second', 'Third'][r.term - 1];
+  const caMax = r.ca_max ?? (Number(P.caMax) || 30), exMax = r.exam_max ?? (Number(P.examMax) || 70);
+  const scaleList = Array.isArray(r.scale) && r.scale.length ? r.scale : parseScale();
+  const scaleKey = scaleList.map((s, i) => `${s.grade} ${s.min}–${i === 0 ? 100 : scaleList[i - 1].min - 1} ${s.remark}`).join(' · ');
+  const pos = (p, n) => p ? `${ord(p)} of ${n}` : '–';
+  let body;
+  if (!r.subjects.length) body = '<p style="padding:20px;text-align:center;color:#555">No results have been recorded for this term yet.</p>';
+  else if (!t3) body = `<table><thead><tr><th>Subject</th><th class="num">CA (${caMax})</th><th class="num">Exam (${exMax})</th><th class="num">Total (100)</th><th class="num">Grade</th><th>Remark</th></tr></thead><tbody>${r.subjects.map(s => `<tr><td>${esc(s.subject)}</td><td class="num">${fmt(s.ca)}</td><td class="num">${fmt(s.exam)}</td><td class="num"><b>${fmt(s.total)}</b></td><td class="num">${s.grade}</td><td>${esc(s.remark)}</td></tr>`).join('')}</tbody></table>
+    <div class="sh-sum"><div>Subjects<b>${r.summary.subject_count}</b></div><div>Total score<b>${fmt(r.summary.total)}</b></div><div>Average<b>${fmt(r.summary.average)}</b></div><div>Position in class<b>${pos(r.summary.position, r.summary.class_size)}</b></div><div>Grade<b>${r.summary.grade || '–'}</b></div></div>`;
+  else body = `<table><thead><tr><th>Subject</th><th class="num">1st Term</th><th class="num">2nd Term</th><th class="num">3rd CA (${caMax})</th><th class="num">3rd Exam (${exMax})</th><th class="num">3rd Term Total</th><th class="num">Cumulative</th><th class="num">Average</th><th class="num">Grade</th><th>Remark</th></tr></thead><tbody>${r.subjects.map(s => `<tr><td>${esc(s.subject)}</td><td class="num">${fmt(s.t1)}</td><td class="num">${fmt(s.t2)}</td><td class="num">${fmt(s.ca)}</td><td class="num">${fmt(s.exam)}</td><td class="num"><b>${fmt(s.t3)}</b></td><td class="num"><b>${fmt(s.cumulative)}</b></td><td class="num">${fmt(s.average)}</td><td class="num">${s.grade}</td><td>${esc(s.remark)}</td></tr>`).join('')}</tbody></table>
+    <div class="sh-sum"><div>Subjects<b>${r.summary.subject_count}</b></div><div>3rd term total<b>${fmt(r.summary.total)}</b></div><div>3rd term average<b>${fmt(r.summary.average)}</b></div><div>3rd term position<b>${pos(r.summary.position, r.summary.class_size)}</b></div></div>
+    <div class="sh-cum"><h4>Cumulative for the ${esc(r.session)} session</h4><div class="sh-sum" style="margin:0"><div>Cumulative total<b>${fmt(r.cumulative.total)}</b></div><div>Session average<b>${fmt(r.cumulative.average)}</b></div><div>Overall position<b>${pos(r.cumulative.position, r.cumulative.class_size)}</b></div><div>Overall grade<b>${r.cumulative.grade || '–'} ${r.cumulative.remark ? '· ' + esc(r.cumulative.remark) : ''}</b></div></div></div>`;
+
+  const rm = r.remarks;
+  const rmHtml = rm ? `<div class="sh-remarks">
+    ${rm.times_opened != null || rm.times_present != null ? `<div><b>Attendance:</b> ${rm.times_present ?? '–'} present out of ${rm.times_opened ?? '–'} times school opened</div>` : ''}
+    ${rm.skills && Object.keys(rm.skills).length ? `<div><b>Conduct &amp; Skills (1–5):</b> ${Object.entries(rm.skills).map(([k, v]) => `${esc(k)}: <b>${v}/5</b>`).join(' · ')}</div>` : ''}
+    ${rm.teacher_comment ? `<div><b>Class teacher's remark:</b> ${esc(rm.teacher_comment)}</div>` : ''}
+    ${rm.principal_comment ? `<div><b>Principal's remark:</b> ${esc(rm.principal_comment)}</div>` : ''}
+  </div>` : '';
+
+  return `<div class="sheet"><div class="sh-head">${logoHTML()}<div><h2>${esc(P.schoolName)}</h2>${P.address ? `<p>${esc(P.address)}</p>` : ''}<p>${[P.phone, P.email].filter(Boolean).map(esc).join(' · ')}</p></div></div>
+  <div class="sh-title">${tn} Term Report${t3 ? ' (with Cumulative)' : ''}</div>
+  <div class="sh-info"><div><span>Name:</span> <b>${esc(st.last_name)} ${esc(st.first_name)}</b></div><div><span>Admission no:</span> ${esc(st.admission_no)}</div><div><span>Class:</span> ${esc(r.class_name)}</div>
+  <div><span>Session:</span> ${esc(r.session)}</div><div><span>Term:</span> ${tn}</div><div><span>Gender:</span> ${esc(st.gender || '–')}</div></div>
+  ${body}${rmHtml}<div class="sh-key">Grading: ${esc(scaleKey)}. Each subject is CA ${caMax} marks + Exam ${exMax} marks.</div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:14px">
+    <div class="sh-sign" style="flex:1;margin-top:0"><div>Class teacher</div><div>Principal</div><div>Parent / guardian</div></div>
+    ${r.qr_svg ? `<div style="text-align:center;font-size:11px;color:#64748b">${r.qr_svg}<div>Verify: <b>${esc(r.verify_code || '')}</b></div></div>` : ''}
+  </div></div>`;
+}
+
+/* ---------- admin: results, publishing, broadsheet and printing ---------- */
+let RES = [];
+async function pAdminResults() {
+  const [classes, sessions] = await Promise.all([api('GET', '/api/classes'), api('GET', '/api/sessions')]); S.pub = await api('GET', '/api/public');
+  V().innerHTML = `${head('Results & Printing', '<button class="btn ghost" onclick="publishAllResults()">Publish all classes for this term</button>')}
+  <div class="toolbar">
+  ${field('Session', `<select id="rs" onchange="loadReleaseBar()">${sessions.map(s => `<option${s === S.pub.session ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>`)}
+  ${field('Class', `<select id="rc" onchange="loadReleaseBar()">${opts(classes, '', c => c.name, 'Choose class')}</select>`)}
+  ${field('Term', `<select id="rt" onchange="loadReleaseBar()">${[1, 2, 3].map(t => `<option value="${t}"${String(t) === S.pub.term ? ' selected' : ''}>${['First', 'Second', 'Third (with cumulative)'][t - 1]}</option>`).join('')}</select>`)}
+  <button class="btn" onclick="loadResults()">Show sheets</button>
+  <button class="btn ghost" onclick="loadBroadsheet()">Broadsheet</button></div>
+  <div id="relbar"></div><div id="rlist"></div>`;
+  loadReleaseBar();
+}
+async function loadResults() {
+  const c = $('#rc').value; if (!c) return toast('Choose a class', true);
+  try {
+    if (typeof loadReleaseBar === 'function') await loadReleaseBar();
+    RES = await api('GET', `/api/results/class/${c}?session=${encodeURIComponent($('#rs').value)}&term=${$('#rt').value}`);
+    const t3 = $('#rt').value === '3';
+    $('#rlist').innerHTML = (RES.length ? `<div style="margin-bottom:12px"><button class="btn alt" onclick="printAll()">Print all ${RES.length} result sheets</button></div>` : '') + table(['Position', 'Adm. no', 'Name', 'Subjects', t3 ? '3rd term total' : 'Total', t3 ? 'Session average' : 'Average', ''],
+      RES.map((r, i) => `<tr><td>${r.summary.position || '–'}</td><td>${esc(r.student.admission_no)}</td><td><b>${esc(r.student.last_name)}</b> ${esc(r.student.first_name)}</td><td>${r.summary.subject_count}</td><td>${fmt(r.summary.total)}</td><td>${fmt(t3 ? r.cumulative.average : r.summary.average)}</td><td class="row-actions"><button class="btn ghost sm" onclick="viewRes(${i})">View</button><button class="btn sm" onclick="printRes(${i})">Print</button></td></tr>`),
+      'No grades have been entered for this class, session and term yet.');
+  } catch (e) { fail(e); }
+}
+const viewRes = i => openModal('Result sheet', resultSheet(RES[i]) + `<div class="acts"><button class="btn" onclick="printRes(${i})">Print</button><button class="btn ghost" onclick="closeModal()">Close</button></div>`, true);
+const printRes = i => printHTML(resultSheet(RES[i]));
+const printAll = () => printHTML(RES.map(resultSheet).join(''));
+
+/* ---------- admin: logins ---------- */
+async function pAccounts() {
+  const [users, reqs] = await Promise.all([api('GET', '/api/users'), api('GET', '/api/password-requests')]);
+  const pending = reqs.filter(r => r.status === 'pending');
+  V().innerHTML = `${head('Accounts & Passwords', '<div class="row-actions"><button class="btn ghost" onclick="adminForm(\'bursar\')">+ Add bursar</button><button class="btn" onclick="adminForm()">+ Add administrator</button></div>')}
+  <p style="margin-bottom:12px;color:var(--muted)">Users can change their own password from the sidebar menu. When someone forgets a password, reset it here.</p>
+  ${pending.length ? `<div class="card"><h3>Password reset requests (${pending.length})</h3>
+  ${table(['Username', 'Role', 'Note', 'Requested', ''], pending.map(r => `<tr><td><b>${esc(r.username)}</b></td><td><span class="pill">${esc(r.role || '–')}</span></td><td>${esc(r.note || '–')}</td><td>${fdate(r.created_at)}</td>
+  <td class="row-actions"><button class="btn sm" onclick="resolvePwReq(${r.id},'reset')">Reset &amp; show password</button><button class="btn ghost sm" onclick="resolvePwReq(${r.id},'dismiss')">Dismiss</button></td></tr>`), '')}</div>` : ''}
+  ${table(['Username', 'Name', 'Role', 'Status', ''], users.map(u => `<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td><td><span class="pill">${esc(u.role)}</span></td><td>${u.active ? '<span class="pill ok">active</span>' : '<span class="pill off">disabled</span>'}</td>
+  <td class="row-actions"><button class="btn sm" onclick="resetPw(${u.id},'${esc(u.username)}')">Reset password</button><button class="btn ghost sm" onclick="renameUser(${u.id},'${esc(u.username)}')">Change username</button>${u.id === S.me.id ? '' : `<button class="btn ${u.active ? 'danger' : 'ghost'} sm" onclick="toggleUser(${u.id},${u.active ? 0 : 1})">${u.active ? 'Disable' : 'Enable'}</button>`}</td></tr>`), 'No accounts.')}`;
+}
+async function resolvePwReq(id, action) {
+  try {
+    const r = await api('POST', `/api/password-requests/${id}/resolve`, { action });
+    if (action === 'reset') showCreds([r], 'Password reset');
+    else toast('Request dismissed');
+    pAccounts();
+  } catch (e) { fail(e); }
+}
+function resetPw(id, name) {
+  openModal('Reset password', `<form id="rf" onsubmit="return false"><p style="margin-bottom:12px">Account: <b>${esc(name)}</b>. They will be logged out.</p>${field('New password', inp('password', '', 'text', 'autocomplete="off"'), 'Leave blank to generate one. At least 6 characters.')}
+  <div class="acts"><button class="btn" onclick="doReset(${id},this)">Reset</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div></form>`);
+}
+async function doReset(id, btn) { await withBusy(btn, async () => { try { const r = await api('POST', `/api/users/${id}/reset`, fd('#rf')); closeModal(); showCreds([r], 'Password reset'); pAccounts(); } catch (e) { fail(e); } }); }
+async function renameUser(id, cur) { const v = await askText('Change username', cur, 'Username'); if (!v) return; try { await api('PUT', '/api/users/' + id, { username: v }); toast('Username changed'); pAccounts(); } catch (e) { fail(e); } }
+async function toggleUser(id, active) { try { await api('PUT', '/api/users/' + id, { active: !!active }); pAccounts(); } catch (e) { fail(e); } }
+function adminForm(role = 'admin') {
+  openModal(role === 'bursar' ? 'Add bursar' : 'Add administrator', `<form id="af" onsubmit="return false"><input type="hidden" name="role" value="${role}">${field('Username *', inp('username', ''))}${field('Password', inp('password', ''), 'Blank = auto-generated')}<div class="acts"><button class="btn" onclick="saveAdmin(this)">Create</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div></form>`);
+}
+async function saveAdmin(btn) { await withBusy(btn, async () => { try { const d = fd('#af'); const c = await api('POST', '/api/users', d); closeModal(); showCreds([{ who: d.role === 'bursar' ? 'Bursar' : 'Administrator', ...c }], d.role === 'bursar' ? 'Bursar created' : 'Administrator created'); pAccounts(); } catch (e) { fail(e); } }); }
+
+/* ---------- admin: settings ---------- */
+let CLEAR_LOGO = false;
+async function pSettings() {
+  CLEAR_LOGO = false;
+  const P = S.pub = await api('GET', '/api/public');
+  const scale = parseScale();
+  V().innerHTML = `${head('School Settings')}<p style="margin-bottom:14px;color:var(--muted)">School name, logo, colours, grading scale, and publishing rules.</p>
+  <form class="card" id="setf" onsubmit="return false">
+  <div class="grid2">${field('School name *', inp('schoolName', P.schoolName))}${field('Tagline / motto', inp('tagline', P.tagline))}</div>
+  <div class="grid2">${field('Logo letters (blank = book icon)', inp('logoText', P.logoText, 'text', 'maxlength="3"'))}${field('Logo image', '<input type="file" id="logofile" accept="image/png,image/jpeg,image/webp,image/svg+xml">', 'PNG, JPG or SVG, up to about 300 KB.')}</div>
+  ${field('Logo image link (optional)', `<div style="display:flex;gap:8px;align-items:center"><input type="text" name="logoUrl" id="logourl" value="${P.logoUrl && P.logoUrl.startsWith('data:') ? '' : esc(P.logoUrl)}" placeholder="https://…">${P.logoUrl ? '<button type="button" class="btn danger sm" onclick="clearLogo()">Remove logo</button>' : ''}</div>`, P.logoUrl && P.logoUrl.startsWith('data:') ? 'An uploaded image is in use. Leave this blank to keep it.' : '')}
+  <div class="grid2">${field('Main colour', inp('primaryColor', P.primaryColor, 'color'))}${field('Accent colour', inp('accentColor', P.accentColor, 'color'))}</div>
+  <div class="grid2">${field('Address', inp('address', P.address))}${field('Phone', inp('phone', P.phone))}</div>
+  ${field('Email', inp('email', P.email, 'email'))}
+  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+  <h3>Grading &amp; Results</h3>
+  <div class="grid2">${field('CA Max Marks', inp('caMax', P.caMax ?? 30, 'number', 'min="0" max="100"'))}${field('Exam Max Marks (CA + Exam = 100)', inp('examMax', P.examMax ?? 70, 'number', 'min="0" max="100"'))}</div>
+  <label class="check"><input type="checkbox" name="requireResultPublish"${P.requireResultPublish !== '0' ? ' checked' : ''}> Require admin publishing before parents and students can see term results</label>
+  <label class="f"><span>Grading scale (highest min score down to 0)</span></label>
+  <div id="scaleRows">${scale.map(r => `<div class="row-actions" style="margin-bottom:6px">
+    <input type="number" class="sc-min" value="${esc(r.min)}" min="0" max="100" style="width:90px" placeholder="Min">
+    <input type="text" class="sc-grade" value="${esc(r.grade)}" maxlength="6" style="width:80px" placeholder="Grade">
+    <input type="text" class="sc-rem" value="${esc(r.remark)}" maxlength="30" style="flex:1;min-width:120px" placeholder="Remark"></div>`).join('')}</div>
+  <div class="acts" style="margin-top:14px"><button class="btn" onclick="saveSettings(this)">Save settings</button></div></form>`;
+  $('#logofile').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 350000) { toast('That image is too big. Please use one under 300 KB.', true); e.target.value = ''; return; }
+    const rd = new FileReader(); rd.onload = () => { CLEAR_LOGO = false; $('#logourl').dataset.up = rd.result; toast('Logo ready. Press Save settings.'); }; rd.readAsDataURL(f);
+  };
+}
+function clearLogo() {
+  CLEAR_LOGO = true;
+  const lu = $('#logourl');
+  if (lu) { lu.value = ''; delete lu.dataset.up; }
+  toast('Logo will be removed when you click Save settings');
+}
+async function saveSettings(btn) {
+  await withBusy(btn, async () => {
+    const d = fd('#setf'); const up = $('#logourl').dataset.up;
+    if (CLEAR_LOGO) d.logoUrl = '';
+    else if (up) d.logoUrl = up;
+    else if (!d.logoUrl && S.pub.logoUrl && S.pub.logoUrl.startsWith('data:')) d.logoUrl = S.pub.logoUrl;
+    d.requireResultPublish = d.requireResultPublish ? '1' : '0';
+    const scale = [...document.querySelectorAll('#scaleRows .row-actions')].map(row => ({
+      min: Number(row.querySelector('.sc-min').value),
+      grade: row.querySelector('.sc-grade').value.trim(),
+      remark: row.querySelector('.sc-rem').value.trim()
+    })).filter(r => r.grade);
+    d.gradingScale = JSON.stringify(scale);
+    try { S.pub = await api('PUT', '/api/settings', d); applyTheme(); toast('Settings saved'); appView(); } catch (e) { fail(e); }
+  });
+}
+
+/* ---------- teacher: grade entry ---------- */
+let G = null;
+async function pGrades() {
+  const [asg, pub] = await Promise.all([api('GET', '/api/my/assignments'), api('GET', '/api/public')]); S.pub = pub;
+  if (!asg.length) { V().innerHTML = `${head('Enter Grades')}<div id="tchAnns"></div><div class="note">You have not been assigned a class and subject yet. Please ask the school administrator.</div>`; if (typeof renderAnnouncementsBox === 'function') renderAnnouncementsBox('#tchAnns'); return; }
+  V().innerHTML = `${head('Enter Grades')}<div id="tchAnns"></div><div class="note">Session ${esc(pub.session)}. Continuous Assessment is out of ${esc(pub.caMax)} and Exam is out of ${esc(pub.examMax)}. You can correct scores any time while the term is open.</div>
+  <div class="toolbar">${field('Class and subject', `<select id="ga">${asg.map(a => `<option value="${a.class_id}:${a.subject_id}">${esc(a.class_name)} · ${esc(a.subject_name)}</option>`).join('')}</select>`)}
+  ${field('Term', `<select id="gt">${[1, 2, 3].filter(t => t <= +pub.term).map(t => `<option value="${t}"${t === +pub.term ? ' selected' : ''}>Term ${t}</option>`).join('')}</select>`)}<button class="btn" onclick="loadSheet()">Open</button></div><div id="gsheet"></div>`;
+  if (typeof renderAnnouncementsBox === 'function') renderAnnouncementsBox('#tchAnns');
+}
+async function loadSheet() {
+  const [c, s] = $('#ga').value.split(':'), t = $('#gt').value;
+  try {
+    const d = await api('GET', `/api/gradesheet?class_id=${c}&subject_id=${s}&term=${t}`);
+    const caMax = d.caMax ?? 30, exMax = d.examMax ?? 70;
+    G = { c: +c, s: +s, t: +t, caMax, exMax };
+    $('#gsheet').innerHTML = !d.students.length ? '<div class="tablebox"><div class="empty">There are no active students in this class yet.</div></div>' : `
+    <div class="tablebox" style="margin-bottom:14px"><table><thead><tr><th>#</th><th>Adm. no</th><th>Student</th><th class="num">CA (0–${caMax})</th><th class="num">Exam (0–${exMax})</th><th class="num">Total</th><th class="num">Grade</th></tr></thead><tbody>
+    ${d.students.map((s, i) => `<tr data-id="${s.id}"><td>${i + 1}</td><td>${esc(s.admission_no)}</td><td><b>${esc(s.last_name)}</b> ${esc(s.first_name)}</td>
+    <td class="num"><input class="gin" type="number" step="0.5" min="0" max="${caMax}" data-f="ca" value="${s.ca ?? ''}" oninput="gcalc(this)"></td>
+    <td class="num"><input class="gin" type="number" step="0.5" min="0" max="${exMax}" data-f="exam" value="${s.exam ?? ''}" oninput="gcalc(this)"></td><td class="num gt">–</td><td class="num gg">–</td></tr>`).join('')}</tbody></table></div>
+    <button class="btn alt" onclick="saveSheet(this)">Save scores</button>`;
+    document.querySelectorAll('#gsheet tbody tr').forEach(tr => gcalc(tr.querySelector('input')));
+    document.querySelectorAll('#gsheet .gin').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const all = [...document.querySelectorAll('#gsheet .gin')]; const n = all[all.indexOf(el) + 1]; if (n) n.focus(); } }));
+  } catch (e) { fail(e); }
+}
+function gcalc(el) {
+  const tr = el.closest('tr'), ca = tr.querySelector('[data-f=ca]'), ex = tr.querySelector('[data-f=exam]');
+  const caMax = G?.caMax ?? 30, exMax = G?.exMax ?? 70;
+  const chk = (i, max) => { const v = i.value; const bad = v !== '' && (isNaN(+v) || +v < 0 || +v > max); i.classList.toggle('bad', bad); return bad; };
+  const b1 = chk(ca, caMax), b2 = chk(ex, exMax);
+  if (ca.value === '' && ex.value === '') { tr.querySelector('.gt').textContent = '–'; tr.querySelector('.gg').textContent = '–'; return; }
+  const t = (+ca.value || 0) + (+ex.value || 0);
+  tr.querySelector('.gt').textContent = b1 || b2 ? '!' : fmt(t); tr.querySelector('.gg').textContent = b1 || b2 ? '!' : gradeOf(t);
+}
+async function saveSheet(btn) {
+  if (document.querySelector('#gsheet .gin.bad')) return toast(`Fix the red scores first. CA is up to ${G.caMax} and Exam is up to ${G.exMax}.`, true);
+  await withBusy(btn, async () => {
+    const rows = [...document.querySelectorAll('#gsheet tbody tr')].map(tr => ({ student_id: +tr.dataset.id, ca: tr.querySelector('[data-f=ca]').value, exam: tr.querySelector('[data-f=exam]').value }));
+    try { const r = await api('PUT', '/api/gradesheet', { class_id: G.c, subject_id: G.s, term: G.t, rows }); toast(`Saved scores for ${r.saved} students`); } catch (e) { fail(e); }
+  });
+}
+
+/* ---------- parent / student: results ---------- */
+async function pMyResults() {
+  const isParent = S.me.role === 'parent';
+  const [kids, sessions, pub] = await Promise.all([isParent ? api('GET', '/api/my/children') : Promise.resolve([{ id: S.me.ref_id, first_name: S.me.name, last_name: '' }]), api('GET', '/api/sessions'), api('GET', '/api/public')]); S.pub = pub;
+  if (!kids.length) { V().innerHTML = `${head("Children's Results")}<div id="myAnns"></div><div class="note">No student is linked to your account yet. Please contact the school office.</div>`; if (typeof renderAnnouncementsBox === 'function') renderAnnouncementsBox('#myAnns'); return; }
+  V().innerHTML = `${head(isParent ? "Children's Results" : 'My Results')}<div id="myAnns"></div><div class="toolbar">
+  ${isParent ? field('Child', `<select id="mk">${kids.map(k => `<option value="${k.id}">${esc(k.first_name + ' ' + k.last_name)}${k.class_name ? ' (' + esc(k.class_name) + ')' : ''}</option>`).join('')}</select>`) : `<input type="hidden" id="mk" value="${kids[0].id}">`}
+  ${field('Session', `<select id="ms">${sessions.map(s => `<option${s === pub.session ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>`)}
+  ${field('Term', `<select id="mt">${[1, 2, 3].map(t => `<option value="${t}"${String(t) === pub.term ? ' selected' : ''}>${['First', 'Second', 'Third (with cumulative)'][t - 1]}</option>`).join('')}</select>`)}
+  <button class="btn" onclick="showMy()">Show</button><button class="btn ghost" onclick="printMyRes()">Print</button></div><div id="mres"></div>`;
+  if (typeof renderAnnouncementsBox === 'function') renderAnnouncementsBox('#myAnns');
+  showMy();
+}
+let LAST_MY_RES = null;
+async function showMy() {
+  try {
+    const r = await api('GET', `/api/results/${$('#mk').value}?session=${encodeURIComponent($('#ms').value)}&term=${$('#mt').value}`);
+    LAST_MY_RES = r;
+    $('#mres').innerHTML = resultSheet(r);
+  } catch (e) {
+    LAST_MY_RES = null;
+    if (e.status === 403) $('#mres').innerHTML = `<div class="note">${esc(e.message)}</div>`;
+    else fail(e);
+  }
+}
+function printMyRes() { if (LAST_MY_RES) printHTML(resultSheet(LAST_MY_RES)); else toast('Open a published result first', true); }
+
+/* ======================================================================================
+   School fees: bursar pages, parent page, receipt
+   ====================================================================================== */
+const naira = n => '₦' + (Math.round((+n || 0) * 100) / 100).toLocaleString('en-NG', { maximumFractionDigits: 2 });
+const TERMN = ['Whole session', '1st term', '2nd term', '3rd term'];
+const FS = { session: '', status: 'pending', class_id: '', q: '', stu_status: '', pay_status: '' };
+const fdate = s => { if (!s) return '–'; const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? s + 'T12:00:00' : (s.includes('T') ? s : s.replace(' ', 'T') + 'Z')); return isNaN(d) ? s : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const stPill = s => `<span class="pill ${s === 'confirmed' ? 'ok' : s === 'rejected' ? 'off' : 'wait'}">${s === 'pending' ? 'waiting for bursar' : s}</span>`;
+const sessSel = (list, fn) => field('Session', `<select onchange="FS.session=this.value;${fn}()">${list.map(s => `<option${s === FS.session ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>`);
+const feeStats = f => {
+  const net = f.net_total ?? f.total;
+  return `<div class="fstats">
+    <div>Gross fees<b>${naira(f.total)}</b></div>
+    ${f.waivers > 0 ? `<div>Discounts / waivers<b>-${naira(f.waivers)}</b></div><div>Net payable<b>${naira(net)}</b></div>` : ''}
+    <div>Paid (confirmed)<b class="${net > 0 && f.balance <= 0 ? 'done' : ''}">${naira(f.paid)}</b></div>
+    ${f.pending ? `<div>Waiting for bursar<b>${naira(f.pending)}</b></div>` : ''}
+    <div>${f.balance < 0 ? 'Credit' : 'Balance to pay'}<b class="${f.balance > 0 ? 'due' : 'done'}">${naira(Math.abs(f.balance))}</b></div>
+  </div>`;
+};
+const acctBox = a => a && a.accountNumber ? `<div class="acct">Pay to: <b>${esc(a.accountNumber)}</b><br>${esc(a.accountName)}${a.bankName ? ' · ' + esc(a.bankName) : ''}${a.payNote ? `<br><span style="color:var(--muted);font-size:13.5px">${esc(a.payNote)}</span>` : ''}</div>` : '<div class="note">The school has not added its account details yet. Please ask the school office.</div>';
+
+/* ---------- receipt (printed by parents and the bursar) ---------- */
+function receiptSheet(r) {
+  const P = S.pub, p = r.payment, st = r.student;
+  const net = r.net_total ?? r.total;
+  return `<div class="sheet rcpt"><div class="stamp">PAID · CONFIRMED</div>
+  <div class="sh-head">${logoHTML()}<div><h2>${esc(P.schoolName)}</h2>${P.address ? `<p>${esc(P.address)}</p>` : ''}<p>${[P.phone, P.email].filter(Boolean).map(esc).join(' · ')}</p></div></div>
+  <div class="sh-title">Official School Fees Receipt</div>
+  <div class="sh-info"><div><span>Receipt no:</span> <b>${esc(p.receipt_no)}</b></div><div><span>Confirmed on:</span> ${fdate(p.confirmed_at)}</div><div><span>Session:</span> ${esc(p.session)}</div>
+  <div><span>Student:</span> <b>${esc(st.last_name)} ${esc(st.first_name)}</b></div><div><span>Admission no:</span> ${esc(st.admission_no)}</div><div><span>Class:</span> ${esc(st.class_name || '–')}</div></div>
+  <div class="amt">Amount received: ${naira(p.amount)}</div>
+  <table><tbody>
+  <tr><td>Total fees for ${esc(p.session)}</td><td class="num"><b>${naira(r.total)}</b></td></tr>
+  ${r.waivers > 0 ? `<tr><td>Discounts / waivers</td><td class="num"><b>-${naira(r.waivers)}</b></td></tr><tr><td>Net fees payable</td><td class="num"><b>${naira(net)}</b></td></tr>` : ''}
+  <tr><td>Total paid to date (including this payment)</td><td class="num"><b>${naira(r.paid_to_date)}</b></td></tr>
+  <tr><td>${r.balance_after < 0 ? 'Credit balance' : 'Balance outstanding after this payment'}</td><td class="num"><b>${naira(Math.abs(r.balance_after))}</b></td></tr></tbody></table>
+  <p class="sh-key">Date of payment: ${fdate(p.paid_on)}${p.note ? ` · Reference: ${esc(p.note)}` : ''}<br>This receipt confirms that the school bursar has verified this payment. School fees may be paid in instalments; each confirmed instalment has its own receipt.</p>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:14px">
+    <div class="sh-sign" style="flex:1;margin-top:0"><div>Bursar</div><div>Parent / guardian</div></div>
+    ${r.qr_svg ? `<div style="text-align:center;font-size:11px;color:#64748b">${r.qr_svg}<div>Verify: <b>${esc(r.verify_code || '')}</b></div></div>` : ''}
+  </div></div>`;
+}
+async function printReceipt(id) { try { printHTML(receiptSheet(await api('GET', `/api/fees/payments/${id}/receipt`))); } catch (e) { fail(e); } }
+
+/* ---------- bursar: school account details ---------- */
+async function pFeeAccount() {
+  const a = await api('GET', '/api/fees/account');
+  V().innerHTML = `${head('School Account', '', 'Parents see these details on their School Fees page.')}
+  <form class="card" id="acf" onsubmit="return false" style="max-width:620px">
+  ${field('Account number', inp('accountNumber', a.accountNumber, 'text', 'inputmode="numeric"'))}
+  <div class="grid2">${field('Account name', inp('accountName', a.accountName))}${field('Bank', inp('bankName', a.bankName))}</div>
+  ${field('Note for parents (optional)', `<textarea name="payNote" rows="3" placeholder="e.g. Use your child's name and class as the payment reference.">${esc(a.payNote)}</textarea>`)}
+  <div class="acts"><button class="btn" onclick="saveAccount(this)">Save account details</button></div></form>`;
+}
+async function saveAccount(btn) { await withBusy(btn, async () => { try { await api('PUT', '/api/fees/account', fd('#acf')); toast('Account details saved'); } catch (e) { fail(e); } }); }
+
+/* ---------- bursar: set fees per student or per class ---------- */
+let FEESESS = [], LAST_FEE_LIST = [];
+async function pFees() {
+  const [classes, sessions, pub] = await Promise.all([api('GET', '/api/classes'), api('GET', '/api/fees/sessions'), api('GET', '/api/public')]); S.pub = pub;
+  FEESESS = sessions; if (!FS.session || !sessions.includes(FS.session)) FS.session = pub.session;
+  V().innerHTML = `${head('Student Fees', '<div class="row-actions"><button class="btn ghost" onclick="exportFeesCsv()">Export CSV</button><button class="btn ghost" onclick="sendFeeReminderModal()">Send fee reminders</button><button class="btn ghost" onclick="feeTemplatesModal()">Fee templates</button><button class="btn" onclick="classFeeForm()">+ Add fee to a whole class</button></div>', 'Set fees, waivers, templates and view debtors.')}
+  <div id="feeSummary"></div>
+  <div id="feeAnalytics"></div>
+  <div class="toolbar">${sessSel(sessions, 'loadFees')}
+  ${field('Class', `<select onchange="FS.class_id=this.value;loadFees()">${opts(classes, FS.class_id, c => c.name, 'All classes')}</select>`)}
+  ${field('Student status', `<select onchange="FS.stu_status=this.value;loadFees()"><option value=""${FS.stu_status === '' ? ' selected' : ''}>Active &amp; debtors</option><option value="active"${FS.stu_status === 'active' ? ' selected' : ''}>Active only</option><option value="graduated"${FS.stu_status === 'graduated' ? ' selected' : ''}>Graduated</option><option value="withdrawn"${FS.stu_status === 'withdrawn' ? ' selected' : ''}>Withdrawn</option><option value="all"${FS.stu_status === 'all' ? ' selected' : ''}>All</option></select>`)}
+  ${field('Payment', `<select onchange="FS.pay_status=this.value;loadFees()"><option value=""${FS.pay_status === '' ? ' selected' : ''}>All</option><option value="unpaid"${FS.pay_status === 'unpaid' ? ' selected' : ''}>Unpaid</option><option value="part"${FS.pay_status === 'part' ? ' selected' : ''}>Part-paid</option><option value="paid"${FS.pay_status === 'paid' ? ' selected' : ''}>Paid up</option><option value="pending"${FS.pay_status === 'pending' ? ' selected' : ''}>Has pending</option></select>`)}
+  ${field('Search', `<input type="search" id="fq" placeholder="Name or admission no." value="${esc(FS.q)}">`)}</div><div id="flist"></div>`;
+  let t; $('#fq').oninput = e => { clearTimeout(t); t = setTimeout(() => { FS.q = e.target.value; loadFees(); }, 250); };
+  loadFees();
+}
+async function loadFees() {
+  const qs = new URLSearchParams({
+    session: FS.session,
+    ...(FS.class_id ? { class_id: FS.class_id } : {}),
+    ...(FS.stu_status ? { status: FS.stu_status } : {}),
+    ...(FS.pay_status ? { pay_status: FS.pay_status } : {}),
+    ...(FS.q ? { q: FS.q } : {})
+  });
+  try {
+    if (typeof loadFeeSummary === 'function') loadFeeSummary();
+    if (typeof renderAnalyticsBox === 'function') renderAnalyticsBox('#feeAnalytics', true);
+    const list = await api('GET', '/api/fees/students?' + qs);
+    LAST_FEE_LIST = list;
+    $('#flist').innerHTML = table(['Adm. no', 'Name', 'Class', 'Net fees', 'Paid', 'Balance', ''], list.map(s => `<tr><td>${esc(s.admission_no)}</td><td><b>${esc(s.last_name)}</b> ${esc(s.first_name)}${s.status !== 'active' ? ` <span class="pill off">${esc(s.status)}</span>` : ''}</td><td>${esc(s.class_name || '')}</td><td>${s.net_total ? naira(s.net_total) + (s.waivers > 0 ? ` <small class="muted">(-${naira(s.waivers)})</small>` : '') : (s.paid > 0 ? '<span class="pill ok">credit</span>' : '<span class="pill off">not set</span>')}</td><td>${naira(s.paid)}</td>
+      <td>${(s.net_total || s.paid) ? (s.balance <= 0 ? '<span class="pill ok">paid up</span>' : `<b>${naira(s.balance)}</b>`) : '–'}${s.pending ? ` <span class="pill wait">${s.pending} waiting</span>` : ''}</td><td><button class="btn ghost sm" onclick="studentFees(${s.id})">Manage</button></td></tr>`), 'No students found.');
+  } catch (e) { fail(e); }
+}
+function classFeeForm() {
+  api('GET', '/api/classes').then(classes => {
+    openModal('Add a fee to a whole class', `<form id="cff" onsubmit="return false"><p style="margin-bottom:12px;color:var(--muted)">This adds the same fee to every active student in the class. You can change or remove it for one student afterwards.</p>
+    <div class="grid2">${field('Class *', `<select name="class_id">${opts(classes, FS.class_id, c => `${c.name} (${c.students})`, 'Choose class')}</select>`)}${field('Session *', inp('session', FS.session))}</div>
+    <div class="grid2">${field('Fee name *', inp('title', '', 'text', 'placeholder="e.g. Tuition"'))}${field('Amount (₦) *', inp('amount', '', 'number', 'min="1" step="0.01" inputmode="decimal"'))}</div>
+    <div class="grid2">${field('Applies to', `<select name="term">${TERMN.map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select>`)}${field('Due date (optional)', inp('due_date', '', 'date'))}</div>
+    <div class="acts"><button class="btn" onclick="saveClassFee(this)">Add to class</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div></form>`);
+  }).catch(fail);
+}
+async function saveClassFee(btn) {
+  const d = fd('#cff'); if (!d.class_id) return toast('Choose a class', true);
+  if (!confirm(`Add "${d.title}" (${naira(d.amount)}) to every active student in this class?`)) return;
+  await withBusy(btn, async () => {
+    try { const r = await api('POST', '/api/fees/items', d); closeModal(); toast(`Fee added for ${r.added} students`); loadFees(); } catch (e) { fail(e); }
+  });
+}
+let FM = null;
+async function studentFees(id) {
+  try {
+    FM = await api('GET', `/api/fees/students/${id}?session=${encodeURIComponent(FS.session)}`);
+    const s = FM.student;
+    openModal(`${s.last_name} ${s.first_name} · ${s.class_name || ''}`, `<p class="sub" style="margin:-6px 0 4px;font-size:14.5px">Session ${esc(FM.session)} · ${esc(s.admission_no)}</p>${feeStats(FM)}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px"><h4>Fees</h4><button class="btn ghost sm" onclick="printInvoice(${s.id})">Print invoice</button></div>
+    ${FM.items.length ? `<div class="tablebox"><table><tbody>${FM.items.map(it => `<tr><td>${esc(it.title)} <span class="pill">${TERMN[it.term]}</span>${it.due_date ? ` <small class="muted">· Due ${fdate(it.due_date)}</small>` : ''}</td><td class="num"><b>${naira(it.amount)}</b></td><td class="row-actions"><button class="btn ghost sm" onclick="editFee(${it.id})">Edit</button><button class="btn danger sm" onclick="delFee(${it.id})">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<p style="color:var(--muted);margin-bottom:8px">No fees set for this student in this session yet.</p>'}
+    <form id="aff" onsubmit="return false" style="margin-top:12px"><div class="grid2">${field('Fee name', inp('title', '', 'text', 'placeholder="e.g. Tuition"'))}${field('Amount (₦)', inp('amount', '', 'number', 'min="1" step="0.01" inputmode="decimal"'))}</div>
+    <div class="toolbar" style="margin-bottom:0">${`<select name="term">${TERMN.map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select>`}${inp('due_date', '', 'date', 'title="Optional due date"')}<button class="btn sm" onclick="addFee(${s.id},this)">Add fee</button></div></form>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px"><h4>Discounts / Waivers</h4><button class="btn ghost sm" onclick="addWaiverForm(${s.id})">+ Add discount</button></div>
+    ${FM.waiver_items && FM.waiver_items.length ? `<div class="tablebox"><table><tbody>${FM.waiver_items.map(w => `<tr><td><b>${esc(w.title)}</b>${w.reason ? `<br><small class="muted">${esc(w.reason)}</small>` : ''}</td><td class="num"><b>-${naira(w.amount)}</b></td><td><button class="btn danger sm" onclick="delWaiver(${w.id})">Remove</button></td></tr>`).join('')}</tbody></table></div>` : '<p style="color:var(--muted);font-size:13.5px">No discounts or waivers.</p>'}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 8px"><h4>Payments</h4><button class="btn alt sm" onclick="recordForm(${s.id})">+ Record cash / teller payment</button></div>${FM.payments.length ? `<div class="tablebox list">${FM.payments.map(p => `<div class="li"><span class="t"><b>${naira(p.amount)}</b> <span style="color:var(--muted)">· ${fdate(p.paid_on || p.created_at)}</span></span>${stPill(p.status)}${p.status === 'confirmed' ? `<button class="btn ghost sm" onclick="printReceipt(${p.id})">Receipt</button>` : p.status === 'pending' ? '<span style="color:var(--muted);font-size:13px">See Fee Payments</span>' : ''}</div>`).join('')}</div>` : '<p style="color:var(--muted)">No payments yet.</p>'}
+    <div class="acts" style="margin-top:16px"><button class="btn ghost" onclick="closeModal()">Close</button></div>`, true);
+  } catch (e) { fail(e); }
+}
+async function addFee(sid, btn) {
+  const d = fd('#aff'); if (!d.title.trim() || !d.amount) return toast('Enter a fee name and an amount', true);
+  await withBusy(btn, async () => {
+    try { await api('POST', '/api/fees/items', { student_ids: [sid], session: FS.session, title: d.title, amount: d.amount, term: d.term, due_date: d.due_date || null }); toast('Fee added'); studentFees(sid); loadFees(); } catch (e) { fail(e); }
+  });
+}
+function editFee(itemId) {
+  const it = FM.items.find(x => x.id === itemId), sid = FM.student.id;
+  openModal('Edit fee', `<form id="eff" onsubmit="return false"><div class="grid2">${field('Fee name', inp('title', it.title))}${field('Amount (₦)', inp('amount', it.amount, 'number', 'min="1" step="0.01"'))}</div>
+  <div class="grid2">${field('Applies to', `<select name="term">${TERMN.map((t, i) => `<option value="${i}"${i === it.term ? ' selected' : ''}>${t}</option>`).join('')}</select>`)}${field('Due date (optional)', inp('due_date', it.due_date || '', 'date'))}</div>
+  <div class="acts"><button class="btn" onclick="saveFee(${itemId},${sid},this)">Save</button><button class="btn ghost" onclick="studentFees(${sid})">Cancel</button></div></form>`);
+}
+async function saveFee(itemId, sid, btn) { await withBusy(btn, async () => { try { await api('PUT', '/api/fees/items/' + itemId, fd('#eff')); toast('Fee updated'); studentFees(sid); loadFees(); } catch (e) { fail(e); } }); }
+async function delFee(itemId) {
+  if (!confirm('Remove this fee from the student?')) return; const sid = FM.student.id;
+  try { await api('DELETE', '/api/fees/items/' + itemId); toast('Fee removed'); studentFees(sid); loadFees(); } catch (e) { fail(e); }
+}
+function recordForm(sid) {
+  const today = localToday();
+  openModal('Record a payment received at school', `<form id="rcf" onsubmit="return false">
+  <p style="margin-bottom:12px">Outstanding balance: <b>${naira(Math.max(FM.balance, 0))}</b>. The payment is confirmed straight away and the parent can print the receipt.</p>
+  <div class="grid2">${field('Amount received (₦) *', inp('amount', '', 'number', 'min="1" step="0.01" inputmode="decimal"'))}${field('Date received', inp('paid_on', today, 'date', `max="${today}"`))}</div>
+  ${field('How was it paid? *', inp('note', '', 'text', 'maxlength="300" placeholder="e.g. Cash, or bank teller no. 4521"'))}
+  <div class="acts"><button class="btn" onclick="saveRecord(${sid},this)">Record and confirm</button><button class="btn ghost" onclick="studentFees(${sid})">Cancel</button></div></form>`);
+}
+async function saveRecord(sid, btn) {
+  const d = fd('#rcf');
+  if (!(+d.amount > 0)) return toast('Enter the amount received', true);
+  if (!d.note.trim()) return toast('Say how it was paid (cash, teller number…)', true);
+  if (!confirm(`Record ${naira(d.amount)} as received and confirmed?`)) return;
+  await withBusy(btn, async () => {
+    try {
+      const p = await api('POST', '/api/fees/payments/record', { student_id: sid, session: FS.session, amount: d.amount, paid_on: d.paid_on, note: d.note });
+      toast('Payment recorded. Receipt ' + p.receipt_no); studentFees(sid); loadFees();
+    } catch (e) { fail(e); }
+  });
+}
+
+/* ---------- bursar: check and confirm payments ---------- */
+let PL = [];
+async function pPayments() {
+  const [sessions, pub] = await Promise.all([api('GET', '/api/fees/sessions'), api('GET', '/api/public')]); S.pub = pub;
+  if (!FS.session || !sessions.includes(FS.session)) FS.session = pub.session;
+  V().innerHTML = `${head('Fee Payments', '', 'Open each payment, compare the screenshot with your bank, then confirm or reject it. A payment only counts once you confirm it.')}
+  <div id="burAnns"></div>
+  <div class="toolbar">${sessSel(sessions, 'loadPayments')}${field('Show', `<select onchange="FS.status=this.value;loadPayments()">${[['pending', 'Waiting for me'], ['confirmed', 'Confirmed'], ['rejected', 'Rejected'], ['', 'All']].map(([v, l]) => `<option value="${v}"${FS.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}</div><div id="plist2"></div>`;
+  if (S.me.role === 'bursar' && typeof renderAnnouncementsBox === 'function') renderAnnouncementsBox('#burAnns');
+  loadPayments();
+}
+async function loadPayments() {
+  try {
+    PL = await api('GET', `/api/fees/payments?session=${encodeURIComponent(FS.session)}${FS.status ? '&status=' + FS.status : ''}`);
+    $('#plist2').innerHTML = table(['Submitted', 'Student', 'Parent', 'Amount', 'Status', ''], PL.map((p, i) => `<tr><td>${fdate(p.created_at)}</td><td><b>${esc(p.last_name)}</b> ${esc(p.first_name)}<br><span style="color:var(--muted);font-size:12.5px">${esc(p.class_name || '')}</span></td><td>${esc(p.parent_name || '–')}</td><td><b>${naira(p.amount)}</b></td><td>${stPill(p.status)}</td><td><button class="btn${p.status === 'pending' ? '' : ' ghost'} sm" onclick="reviewPayment(${i})">${p.status === 'pending' ? 'Review' : 'View'}</button></td></tr>`),
+      FS.status === 'pending' ? 'Nothing is waiting. New payments from parents will appear here.' : 'No payments found.');
+  } catch (e) { fail(e); }
+}
+function reviewPayment(i) {
+  const p = PL[i], pend = p.status === 'pending';
+  openModal(`Payment from ${p.parent_name || 'parent'}`, `${p.has_image ? `<a href="/api/fees/payments/${p.id}/image" target="_blank" rel="noopener"><img class="shot" src="/api/fees/payments/${p.id}/image" alt="Payment screenshot" onerror="this.style.display='none'"></a>
+  <p style="text-align:center;font-size:13px;color:var(--muted)">Tap the picture to open it full size</p>` : '<div class="note">Recorded by the bursar. There is no screenshot for this payment.</div>'}
+  <div class="sh-info" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><span>Student:</span> <b>${esc(p.last_name)} ${esc(p.first_name)}</b></div><div><span>Class:</span> ${esc(p.class_name || '–')}</div><div><span>Amount claimed:</span> <b>${naira(p.amount)}</b></div><div><span>Paid on:</span> ${fdate(p.paid_on)}</div>${p.note ? `<div style="grid-column:1/-1"><span>Reference:</span> ${esc(p.note)}</div>` : ''}</div>
+  ${feeStats({ total: p.total, waivers: p.waivers, net_total: p.net_total, paid: p.paid, pending: 0, balance: p.balance })}
+  ${p.status === 'confirmed' ? `<p>Confirmed ${fdate(p.confirmed_at)} · Receipt <b>${esc(p.receipt_no)}</b></p><div class="acts"><button class="btn" onclick="printReceipt(${p.id})">ipt</button><button class="btn ghost" onclick="closeModal()">Close</button></div>` : ''}
+  ${p.status === 'rejected' ? `<div class="note">Rejected: ${esc(p.reject_reason || '')}</div><div class="acts"><button class="btn ghost" onclick="closeModal()">Close</button></div>` : ''}
+  ${pend ? `<form id="rvf" onsubmit="return false">${field('Amount to confirm (₦)', inp('amount', p.amount, 'number', 'min="1" step="0.01"'), 'Change this if the parent typed the wrong amount. It cannot be more than the balance.')}
+  <div class="acts"><button class="btn" onclick="confirmPayment(${p.id},this)">Confirm payment</button><button class="btn danger" onclick="rejectPayment(${p.id})">Reject</button><span class="sp"></span><button class="btn ghost" onclick="closeModal()">Close</button></div></form>` : ''}`, true);
+}
+async function confirmPayment(id, btn) {
+  const amount = fd('#rvf').amount;
+  if (!confirm(`Confirm ${naira(amount)}? The parent will be able to print a receipt.`)) return;
+  await withBusy(btn, async () => {
+    try { await api('POST', `/api/fees/payments/${id}/confirm`, { amount }); closeModal(); toast('Payment confirmed'); loadPayments(); } catch (e) { fail(e); }
+  });
+}
+async function voidPayment(id) {
+  const reason = await askText('Cancel this receipt', '', 'Reason (the parent will see this)'); if (!reason) return;
+  try { await api('POST', `/api/fees/payments/${id}/void`, { reason }); closeModal(); toast('Receipt cancelled'); loadPayments(); } catch (e) { fail(e); }
+}
+async function rejectPayment(id) {
+  const reason = await askText('Reject payment', '', 'Reason (the parent will see this)'); if (!reason) return;
+  try { await api('POST', `/api/fees/payments/${id}/reject`, { reason }); toast('Payment rejected'); loadPayments(); } catch (e) { fail(e); }
+}
+
+/* ---------- parent: fees, upload payment proof, receipts ---------- */
+let MF = null, MACCT = null;
+async function pMyFees() {
+  const [sessions, pub, acct] = await Promise.all([api('GET', '/api/fees/sessions'), api('GET', '/api/public'), api('GET', '/api/fees/account')]); S.pub = pub; MACCT = acct;
+  if (!FS.session || !sessions.includes(FS.session)) FS.session = pub.session;
+  V().innerHTML = `${head('School Fees', '', 'See what you owe, pay into the school account, then upload your payment screenshot.')}
+  <div class="toolbar">${sessSel(sessions, 'loadMyFees')}</div>${acctBox(acct)}<div id="myfees"></div>`;
+  loadMyFees();
+}
+async function loadMyFees() {
+  try {
+    MF = await api('GET', '/api/my/fees?session=' + encodeURIComponent(FS.session));
+    $('#myfees').innerHTML = !MF.children.length ? '<div class="note">No student is linked to your account yet. Please contact the school office.</div>' : MF.children.map((k, i) => `<div class="card feecard"><h3>${esc(k.first_name)} ${esc(k.last_name)} <span class="pill">${esc(k.class_name || '')}</span></h3>
+      <p style="font-size:14px">${esc(k.admission_no)} · Session ${esc(MF.session)}</p>${feeStats(k)}
+      ${k.items.length ? `<div class="tablebox" style="margin-bottom:12px"><table><tbody>${k.items.map(it => `<tr><td>${esc(it.title)} <span class="pill">${TERMN[it.term]}</span>${it.due_date ? ` <small class="muted">· Due ${fdate(it.due_date)}</small>` : ''}</td><td class="num"><b>${naira(it.amount)}</b></td></tr>`).join('')}${k.waiver_items && k.waiver_items.length ? k.waiver_items.map(w => `<tr><td>Discount: ${esc(w.title)}</td><td class="num" style="color:var(--good)"><b>-${naira(w.amount)}</b></td></tr>`).join('') : ''}</tbody></table></div>` : '<div class="note">No fees have been set for this child yet.</div>'}
+      ${k.total > 0 && k.balance <= 0 ? '<p style="color:var(--good);font-weight:600">Fully paid. Thank you.</p>' : (k.total > 0 && k.balance > 0 ? `<button class="btn" onclick="payForm(${i})">I have paid. Upload my screenshot</button>` : '')}
+      ${k.payments.length ? `<h4 style="margin:18px 0 8px">Your payments</h4><div class="tablebox list">${k.payments.map(p => `<div class="li"><span class="t"><b>${naira(p.amount)}</b> <span style="color:var(--muted)">· ${fdate(p.paid_on || p.created_at)}</span></span>${stPill(p.status)}
+        ${p.status === 'rejected' ? `<div style="flex-basis:100%;color:var(--bad);font-size:13px">Reason: ${esc(p.reject_reason || '')}</div>` : ''}
+        <div class="row-actions" style="flex-basis:100%">${p.status === 'confirmed' ? `<button class="btn sm" onclick="printReceipt(${p.id})">Print receipt</button>` : ''}${p.status === 'pending' ? `<button class="btn danger sm" onclick="withdrawPay(${p.id})">Withdraw</button>` : ''}${p.has_image ? `<a class="btn ghost sm" href="/api/fees/payments/${p.id}/image" target="_blank" rel="noopener">Screenshot</a>` : '<span class="pill">paid at school</span>'}</div></div>`).join('')}</div>` : ''}</div>`).join('');
+  } catch (e) { fail(e); }
+}
+const readDataUrl = file => new Promise((resolve, reject) => { const rd = new FileReader(); rd.onload = () => resolve(rd.result); rd.onerror = () => reject(new Error('That file could not be read')); rd.readAsDataURL(file); });
+async function shrinkImage(file) {
+  const src = await readDataUrl(file);
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      let q = .78, out = c.toDataURL('image/jpeg', q);
+      while (out.length > 1100000 && q > .3) { q -= .12; out = c.toDataURL('image/jpeg', q); }
+      resolve(out);
+    };
+    im.onerror = () => reject(new Error('That file could not be read as an image. Please choose a PNG or JPG screenshot.'));
+    im.src = src;
+  });
+}
+function payForm(i) {
+  const k = MF.children[i], today = localToday();
+  openModal(`Payment for ${k.first_name}`, `${acctBox(MACCT)}<form id="pyf" onsubmit="return false">
+  <div class="grid2">${field('Amount you paid (₦) *', inp('amount', '', 'number', `min="1" step="0.01" inputmode="decimal" placeholder="Balance is ${Math.max(k.balance, 0)}"`), 'You can pay in instalments. Enter only what you paid this time.')}${field('Date you paid', inp('paid_on', today, 'date', `max="${today}"`))}</div>
+  ${field('Reference or note (optional)', inp('note', '', 'text', 'maxlength="300" placeholder="e.g. transfer reference"'))}
+  ${field('Screenshot or photo of the payment *', '<input type="file" id="payfile" accept="image/png,image/jpeg,image/webp">', 'Your bank app receipt or teller photo.')}<img id="paypv" class="shot hide" alt="">
+  <div class="err" id="payerr"></div><div class="acts"><button class="btn" id="paybtn" onclick="submitPay(${i})">Send to bursar</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#payfile').onchange = async e => { const f = e.target.files[0], pv = $('#paypv'); if (!f) { pv.classList.add('hide'); return; } try { pv.src = await readDataUrl(f); pv.classList.remove('hide'); } catch (er) { pv.classList.add('hide'); } };
+}
+async function submitPay(i) {
+  const k = MF.children[i], d = fd('#pyf'), f = $('#payfile').files[0], err = $('#payerr'), btn = $('#paybtn'); err.textContent = '';
+  if (!(+d.amount > 0)) { err.textContent = 'Enter the amount you paid'; return; }
+  if (!f) { err.textContent = 'Please attach the payment screenshot'; return; }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const image = await shrinkImage(f);
+    await api('POST', '/api/fees/payments', { student_id: k.id, session: MF.session, amount: d.amount, paid_on: d.paid_on, note: d.note, image });
+    closeModal(); toast('Sent. The bursar will check and confirm your payment.'); loadMyFees();
+  } catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = 'Send to bursar'; if (e.status === 401) fail(e); }
+}
+async function withdrawPay(id) {
+  if (!confirm('Withdraw this payment? Use this if you entered the wrong amount; you can send it again.')) return;
+  try { await api('DELETE', '/api/fees/payments/' + id); toast('Payment withdrawn'); loadMyFees(); } catch (e) { fail(e); }
+}
+</script>
+<script src="/features.js"></script>
+<script>
+boot().catch(e => { $('#app').innerHTML = `<div class="wrap"><div class="note" style="margin-top:30px">Could not reach the server: ${esc(e.message)}</div></div>`; });
+</script>
+</body>
+</html>

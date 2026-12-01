@@ -1,0 +1,9 @@
+{
+  "name": "school-portal",
+  "version": "2.0.0",
+  "description": "Multi-school result portal: one installation, a private database per school",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js", "backup": "node backup.js" },
+  "engines": { "node": ">=22.5.0" },
+  "license": "UNLICENSED"
+}

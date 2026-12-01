@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Portal Platform</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Cpath d='M8 26 32 14l24 12-24 12z' fill='%23fff'/%3E%3Cpath d='M18 33v10c0 4 6 8 14 8s14-4 14-8V33l-14 7z' fill='%23fff' opacity='.85'/%3E%3C/svg%3E">
+<style>
+:root{--primary:#047857;--ink:#0f172a;--muted:#64748b;--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--bad:#c62828;--good:#15803d;--warn:#b45309}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:15px}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+header h1{font-size:22px;flex:1}
+.btn{background:var(--primary);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--primary);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.warn{background:#fff;color:var(--warn);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.card h2{font-size:17px;margin-bottom:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1;min-width:160px}
+label.f input,label.f select{height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;color:var(--ink);background:#fff}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0}
+.check input{width:auto}
+.suffix{color:var(--muted);font-size:13px}
+.tablebox{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:740px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.badge.active{background:#dcfce7;color:var(--good)}.badge.suspended,.badge.expired{background:#fee2e2;color:var(--bad)}
+.badge.warn{background:#fef3c7;color:var(--warn)}.badge.info{background:#e0f2fe;color:#0369a1}
+.muted{color:var(--muted)}
+a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}
+.err{color:var(--bad);min-height:20px;margin:6px 0}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:30}
+#toast div{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px}#toast div.e{background:var(--bad)}
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:20;overflow:auto}
+#modal.show{display:flex}
+#modal .box{background:#fff;border-radius:14px;padding:22px;max-width:500px;width:100%}
+#modal h3{margin-bottom:10px}
+.cred{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;font-size:16px;word-break:break-all}
+.acts2{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+/* ---- branding and sign-in page ---- */
+.logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#059669,#047857);display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(4,120,87,.28);flex:none}
+.logo svg{width:32px;height:32px}
+.logo.sm{width:44px;height:44px;border-radius:12px}.logo.sm svg{width:26px;height:26px}
+.auth{display:grid;grid-template-columns:1.05fr 1fr;max-width:900px;margin:7vh auto 0;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.10)}
+.auth-brand{background:linear-gradient(160deg,#065f46 0%,#047857 55%,#059669 100%);color:#fff;padding:40px 34px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.auth-brand::after{content:"";position:absolute;right:-70px;bottom:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08)}
+.auth-brand .logo{background:rgba(255,255,255,.16);box-shadow:none;border:1px solid rgba(255,255,255,.28)}
+.auth-brand h1{font-size:28px;line-height:1.2}
+.auth-brand p{opacity:.88}
+.auth-brand ul{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.auth-brand li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.auth-brand li::before{content:"\2713";flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.auth-form{padding:40px 34px;display:flex;flex-direction:column;justify-content:center}
+.auth-form h2{font-size:24px;margin-bottom:4px}
+.auth-form .lead{color:var(--muted);margin-bottom:18px}
+.auth-form label.f{flex:none;min-width:0;margin-bottom:14px}
+.auth-foot{margin-top:14px;font-size:13px;color:var(--muted);text-align:center}
+@media(max-width:760px){.auth{grid-template-columns:1fr;margin-top:3vh}.auth-brand{padding:26px 24px}.auth-brand h1{font-size:23px}.auth-form{padding:26px 24px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: body ? JSON.stringify(body) : undefined });
+  let d = {}; try { d = await r.json(); } catch (e) { /* no body */ }
+  if (!r.ok) { const e = new Error(d.error || 'Request failed'); e.status = r.status; throw e; }
+  return d;
+}
+const S = { me: null, schools: [], audit: [] };
+const toast = (m, bad) => { const d = document.createElement('div'); d.textContent = m; if (bad) d.className = 'e'; $('#toast').appendChild(d); setTimeout(() => d.remove(), bad ? 6000 : 3000); };
+const fail = e => { if (e.status === 401 && S.me) { S.me = null; render(); } toast(e.message, true); };
+const urlOf = sub => `${location.protocol}//${sub}.${S.me.baseDomain}${location.port ? ':' + location.port : ''}`;
+const fmtBytes = b => b == null ? '?' : b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : Math.round(b / 1024) + ' KB';
+
+function openModal(html) { $('#modal').innerHTML = `<div class="box">${html}</div>`; $('#modal').classList.add('show'); }
+function closeModal() { $('#modal').classList.remove('show'); $('#modal').innerHTML = ''; }
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
+
+function showCreds(title, url, c) {
+  openModal(`<h3>${esc(title)}</h3><p class="muted">Write these down or send them to the school now. The password is not shown again.</p>
+    <div class="cred">Address: <b>${esc(url)}</b><br>Username: <b>${esc(c.username)}</b><br>Password: <b>${esc(c.password)}</b></div>
+    <div class="acts2"><button class="btn" id="copyc">Copy</button><button class="btn ghost" onclick="closeModal()">Close</button></div>`);
+  $('#copyc').onclick = async () => {
+    try { await navigator.clipboard.writeText(`Address: ${url}\nUsername: ${c.username}\nPassword: ${c.password}`); toast('Copied'); } catch (e) { toast('Could not copy. Select the text instead.', true); }
+  };
+}
+const CAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>';
+const LOGO = (cls = '') => `<div class="logo ${cls}">${CAP}</div>`;
+
+function loginView() {
+  $('#app').innerHTML = `<div class="auth">
+    <section class="auth-brand">
+      ${LOGO()}
+      <h1>School Portal Platform</h1>
+      <p>Manage every school's portal from one place.</p>
+      <ul>
+        <li>Give each school its own private address and database</li>
+        <li>Track subscriptions, grace periods, and student quotas</li>
+        <li>Monitor storage, open support sessions, and take backups</li>
+      </ul>
+    </section>
+    <form class="auth-form" id="lf">
+      <h2>Welcome back</h2>
+      <p class="lead">Sign in to the platform owner area.</p>
+      <label class="f"><span>Username</span><input name="username" autocomplete="username" autocapitalize="none" autofocus></label>
+      <label class="f"><span>Password</span><input name="password" type="password" autocomplete="current-password"></label>
+      <div class="err" id="lerr"></div>
+      <button class="btn" type="submit" style="width:100%">Sign in</button>
+      <p class="auth-foot">Authorised platform owner only</p>
+    </form></div>`;
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); $('#lerr').textContent = '';
+    const d = Object.fromEntries(new FormData(e.target));
+    try { await api('POST', '/platform-api/login', d); await boot(); } catch (er) { $('#lerr').textContent = er.message; }
+  };
+}
+
+function billingBadge(s) {
+  if (!s.paid_until) return '<span class="muted">–</span>';
+  const b = s.billing || {};
+  if (b.state === 'expired') return `${esc(s.paid_until)}<br><span class="badge expired">expired</span>`;
+  if (b.state === 'grace') return `${esc(s.paid_until)}<br><span class="badge warn">grace (${b.grace_left}d left)</span>`;
+  if (b.state === 'expiring_soon') return `${esc(s.paid_until)}<br><span class="badge warn">due in ${b.days_left}d</span>`;
+  return esc(s.paid_until);
+}
+
+async function dashboard() {
+  const [schools, audit] = await Promise.all([api('GET', '/platform-api/schools'), api('GET', '/platform-api/audit')]);
+  S.schools = schools; S.audit = audit;
+  const rows = S.schools.map(s => `<tr>
+    <td><b>${esc(s.name)}</b> <span class="badge info">${esc(s.plan || 'standard')}</span><br><a href="${esc(urlOf(s.subdomain))}" target="_blank" rel="noopener">${esc(s.subdomain)}.${esc(S.me.baseDomain)}</a></td>
+    <td><span class="badge ${s.status === 'active' ? 'active' : 'suspended'}">${esc(s.status)}</span></td>
+    <td>${billingBadge(s)}</td>
+    <td>${s.students ?? '?'}${s.max_students ? ' / ' + s.max_students : ''} students<br><span class="muted">${s.teachers ?? '?'} teachers · ${fmtBytes(s.storage_bytes)}</span></td>
+    <td><div class="acts">
+      <button class="btn sm ghost" data-a="plan" data-id="${s.id}">Plan &amp; billing</button>
+      <button class="btn sm ghost" data-a="impersonate" data-id="${s.id}">Open as admin</button>
+      <button class="btn sm warn" data-a="toggle" data-id="${s.id}">${s.status === 'active' ? 'Suspend' : 'Reactivate'}</button>
+      <button class="btn sm ghost" data-a="reset" data-id="${s.id}">Reset admin pw</button>
+    </div></td></tr>`).join('');
+  const auditRows = S.audit.slice(0, 25).map(a => `<tr><td>${esc(a.created_at)}</td><td><b>${esc(a.action)}</b></td><td>${esc(a.target_subdomain || '–')}</td><td class="muted">${esc(a.details || '')}</td></tr>`).join('');
+  $('#app').innerHTML = `<header>${LOGO('sm')}<h1>Platform owner</h1>
+      <button class="btn ghost" id="bk">Back up now</button><button class="btn ghost" id="pw">Change my password</button><button class="btn ghost" id="out">Sign out</button></header>
+    <div class="card"><h2>Add a school</h2><form id="nf" class="row">
+      <label class="f"><span>Address</span><input name="subdomain" placeholder="e.g. greenfield" autocapitalize="none" autocomplete="off" required></label>
+      <label class="f"><span>School name</span><input name="name" placeholder="Greenfield Academy" required></label>
+      <label class="f"><span>Plan</span><select name="plan"><option value="standard">Standard</option><option value="starter">Starter</option><option value="growth">Growth</option><option value="enterprise">Enterprise</option></select></label>
+      <label class="f"><span>Student limit (optional)</span><input name="max_students" type="number" min="1" placeholder="Unlimited"></label>
+      <label class="f"><span>Paid until (optional)</span><input name="paid_until" type="date"></label>
+      <button class="btn" type="submit">Create school</button></form>
+      <p class="suffix" style="margin-top:8px">The school will be reached at <b>address.${esc(S.me.baseDomain)}</b>. Letters, numbers and dashes only.</p></div>
+    <div class="card"><h2>Schools (${S.schools.length})</h2><div class="tablebox">${S.schools.length
+      ? `<table><thead><tr><th>School</th><th>Status</th><th>Paid until</th><th>Usage</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
+      : '<p class="muted">No schools yet. Add the first one above.</p>'}</div></div>
+    <div class="card"><h2>Platform audit log</h2><div class="tablebox">${S.audit.length
+      ? `<table><thead><tr><th>Time (UTC)</th><th>Action</th><th>School</th><th>Details</th></tr></thead><tbody>${auditRows}</tbody></table>`
+      : '<p class="muted">No actions recorded yet.</p>'}</div></div>`;
+  $('#out').onclick = async () => { try { await api('POST', '/platform-api/logout'); } catch (e) { /* ignore */ } S.me = null; render(); };
+  $('#bk').onclick = async () => { try { const r = await api('POST', '/platform-api/backup'); toast(`Backed up ${r.databases} databases`); openModal(`<h3>Backup complete</h3><p>Saved on the server in:</p><div class="cred">${esc(r.dir)}</div><p class="muted">A backup on the same server is not enough. Copy this folder somewhere else (see the README).</p><div class="acts2"><button class="btn" onclick="closeModal()">Close</button></div>`); await dashboard(); } catch (e) { fail(e); } };
+  $('#pw').onclick = changePw;
+  $('#nf').onsubmit = async e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+    try { const r = await api('POST', '/platform-api/schools', d); showCreds(`${r.name} is ready`, urlOf(r.subdomain), r.admin); await dashboard(); } catch (er) { fail(er); }
+  };
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a, S.schools.find(s => String(s.id) === b.dataset.id)));
+}
+
+function editBillingModal(s) {
+  openModal(`<h3>Subscription &amp; limits: ${esc(s.name)}</h3>
+    <form id="bf">
+      <div class="grid2">
+        <label class="f"><span>Plan</span><select name="plan">${['starter', 'standard', 'growth', 'enterprise'].map(p => `<option value="${p}"${(s.plan || 'standard') === p ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+        <label class="f"><span>Max active students</span><input name="max_students" type="number" min="1" value="${esc(s.max_students ?? '')}" placeholder="Unlimited"></label>
+        <label class="f"><span>Paid until</span><input name="paid_until" type="date" value="${esc(s.paid_until || '')}"></label>
+        <label class="f"><span>Grace period (days)</span><input name="grace_days" type="number" min="0" value="${esc(s.grace_days ?? 7)}"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="auto_suspend"${s.auto_suspend ? ' checked' : ''}> Automatically lock portal after grace period expires</label>
+      <div class="err" id="berr"></div>
+      <div class="acts2"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" onclick="closeModal()">Cancel</button></div>
+    </form>`);
+  $('#bf').onsubmit = async e => {
+    e.preventDefault(); $('#berr').textContent = '';
+    const fd = new FormData(e.target);
+    const body = {
+      plan: fd.get('plan'),
+      max_students: fd.get('max_students'),
+      paid_until: fd.get('paid_until'),
+      grace_days: fd.get('grace_days'),
+      auto_suspend: !!fd.get('auto_suspend')
+    };
+    try { await api('PUT', '/platform-api/schools/' + s.id, body); closeModal(); toast('Subscription updated'); await dashboard(); } catch (er) { $('#berr').textContent = er.message; }
+  };
+}
+
+async function act(a, s) {
+  try {
+    if (a === 'toggle') {
+      const to = s.status === 'active' ? 'suspended' : 'active';
+      if (to === 'suspended' && !confirm(`Suspend ${s.name}? Nobody at that school will be able to use the portal until you reactivate it. Their data is kept.`)) return;
+      await api('PUT', '/platform-api/schools/' + s.id, { status: to }); toast(to === 'suspended' ? 'School suspended' : 'School reactivated'); await dashboard();
+    } else if (a === 'plan') {
+      editBillingModal(s);
+    } else if (a === 'impersonate') {
+      if (!confirm(`Open a 2-minute support session as ${s.name}'s administrator? This is recorded in both audit logs.`)) return;
+      const r = await api('POST', `/platform-api/schools/${s.id}/impersonate`);
+      window.open(`${urlOf(r.subdomain)}/#impersonate=${encodeURIComponent(r.token)}`, '_blank', 'noopener');
+      await dashboard();
+    } else if (a === 'reset') {
+      if (!confirm(`Reset the administrator password for ${s.name}? The current admin will be signed out.`)) return;
+      const c = await api('POST', `/platform-api/schools/${s.id}/reset-admin`); showCreds('New administrator login', urlOf(s.subdomain), c); await dashboard();
+    }
+  } catch (e) { fail(e); }
+}
+function changePw() {
+  openModal(`<h3>Change my password</h3><form id="pf">
+    <label class="f"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password"></label><br>
+    <label class="f"><span>New password (8+ characters)</span><input type="password" name="new_password" autocomplete="new-password"></label>
+    <div class="err" id="perr"></div><div class="acts2"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" onclick="closeModal()">Cancel</button></div></form>`);
+  $('#pf').onsubmit = async e => {
+    e.preventDefault(); $('#perr').textContent = '';
+    try { await api('POST', '/platform-api/password', Object.fromEntries(new FormData(e.target))); closeModal(); toast('Password changed'); } catch (er) { $('#perr').textContent = er.message; }
+  };
+}
+function render() { S.me ? dashboard().catch(fail) : loginView(); }
+async function boot() { try { S.me = await api('GET', '/platform-api/me'); } catch (e) { S.me = null; } render(); }
+boot();
+</script>
+</body>
+</html>
