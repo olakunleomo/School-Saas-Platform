@@ -1,10 +1,10 @@
-# fly.toml app configuration file generated for school-saas-platform on 2026-12-01T14:52:20Z
+# fly.toml app configuration file generated for school-saas-platform on 2026-12-01T15:11:55Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
 
 app = 'school-saas-platform'
-primary_region = 'iad'
+primary_region = 'lhr'
 
 [build]
   dockerfile = 'Dockerfile'
@@ -28,6 +28,6 @@ primary_region = 'iad'
   processes = ['app']
 
 [[vm]]
-  memory = '2gb'
+  memory = '256mb'
   cpu_kind = 'shared'
   cpus = 1
